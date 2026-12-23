@@ -1062,11 +1062,35 @@ function isAntagonistPair(a,b){
 // (gleiches Prinzip wie im 4-Tage-Split, z.B. Brust + Trizeps). Nie Beine + Beine.
 const COMPATIBLE = { chest:['arms','core'], back:['arms','core'], shoulders:['arms','core'], legs:['core'], arms:['chest','back','shoulders','core'], core:['chest','back','shoulders','legs','arms'] };
 // Paar-Qualität: Gegenspieler > Arme-Sonderfall > verträgliche Muskeln; gleiches Equipment gibt Bonus. -1 = kein Paar
+// Bewegungsfamilie: Varianten derselben Übung gehören zusammen (z.B. alle Liegestütze)
+const FAMILIES=[
+  ['schulterdrücken',/schulterdrücken|arnold|handstand|pike/i],['liegestütz',/liegestütz/i],['bankdrücken',/bankdrücken|brustpresse/i],['fliegende',/fliegende/i],
+  ['aufrecht',/aufrechtes rudern/i],['bodenrücken',/superman|snow angel|rückenstrecker/i],['klimmzug',/klimmz/i],['rudern',/rudern/i],['latzug',/pulldown|pullover/i],
+  ['seitheben',/seitheben|face-pull/i],['frontheben',/frontheben/i],['curl',/curls/i],['trizeps',/trizeps|stirndrücken/i],
+  ['kreuzheben',/kreuzheben/i],['ausfallschritt',/ausfallschritt|split squat|step-up/i],['kniebeuge',/squat|kniebeuge|wall sit/i],['hüftheben',/glute|hip thrust/i],['waden',/waden/i],
+  ['tragen',/carry|farmer/i],['klettern',/climber/i],['stütz',/plank|unterarmstütz/i],['crunch',/crunch|sit-up/i],['beinheben',/beinheben|hollow|dead bug/i],['seitbeugen',/twist|woodchopper|seitbeugen/i],['seil',/battle rope/i]
+];
+function family(ex){const f=FAMILIES.find(function(x){return x[1].test(ex.n);});return f?f[0]:ex.n;}
+// Belasten beide Übungen denselben Muskel? (Arme und Core laufen fast überall mit)
+function sharesMuscle(a,b){return a.m.some(function(m){return m!=='arms'&&m!=='core'&&b.m.includes(m);});}
+// Gruppen, die sich trotz verschiedener Muskeln in die Quere kommen: Griffkraft, Stützposition, Kondition
+const CLASHES=[['tragen','curl','rudern','klimmzug','latzug','kreuzheben','aufrecht','seil'],['liegestütz','stütz','klettern','Burpees'],['klettern','High Knees','Hampelmänner','Burpees','seil']];
+function clash(a,b){
+  const x=family(a),y=family(b);
+  if(x==='tragen'||y==='tragen'){if(CLASHES[0].includes(x)&&CLASHES[0].includes(y))return true;}
+  return CLASHES.slice(1).some(function(g){return g.includes(x)&&g.includes(y);});
+}
 function pairScore(a,b){
+  if(family(a)===family(b)||sharesMuscle(a,b)||clash(a,b)) return -1;
   const pa=primaryMuscle(a), pb=primaryMuscle(b);
   let s;
   if(isAntagonistPair(a,b)) s=(pa!==pb)?20:14;
-  else if((COMPATIBLE[pa]||[]).includes(pb)) s=5;
+  else if((COMPATIBLE[pa]||[]).includes(pb)){
+    // Arme nur als Isolationsübung dazu, und nicht zu einer Übung, die sie schon stark fordert
+    const arm=pa==='arms'?a:pb==='arms'?b:null;
+    if(arm&&(arm.m.length>1||(arm===a?b:a).m.includes('arms'))) return -1;
+    s=5;
+  }
   else return -1;
   return s+(equipType(a)===equipType(b)?4:0);
 }
@@ -1103,7 +1127,7 @@ function buildSupersets(list){
     if(bestScore<0) break;                   // kein gültiges Paar mehr
     const b=remaining.splice(bj,1)[0];
     const a=remaining.splice(bi,1)[0];
-    pairs.push({type:'superset',a,b});
+    pairs.push(muscleSize(b)>muscleSize(a)?{type:'superset',a:b,b:a}:{type:'superset',a,b});  // großer Muskel zuerst
   }
   remaining.forEach(function(ex){ singles.push({type:'single',ex:ex}); });
   // Reihenfolge: Blöcke nach größter Muskelgruppe zuerst
@@ -1133,6 +1157,12 @@ function finisherPool(ftype,eq,advanced){
   });
 }
 
+// Behält nur Übungen, deren Bewegungsfamilie im Plan am seltensten vorkommt
+function freshFamilies(pool,used){
+  const n={};used.forEach(function(e){const f=family(e);n[f]=(n[f]||0)+1;});
+  const c=function(e){return n[family(e)]||0;},min=Math.min.apply(null,pool.map(c));
+  return pool.filter(function(e){return c(e)===min;});
+}
 // =============== PLAN BUILDER ===============
 function buildPlan(cfg){
   const eq=makeEq(cfg.equip);
@@ -1160,6 +1190,7 @@ function buildPlan(cfg){
   const picked=[],used=new Set();
   const favSet=new Set(S.favEx||[]);
   function pickOne(pool){
+    pool=freshFamilies(pool,picked);
     if(!pool.length)return null;
     if(cfg.prefFav){
       const favs=pool.filter(e=>favSet.has(e.n));
@@ -1212,7 +1243,7 @@ function buildPlan(cfg){
     const want=fpool.length>=3?3:fpool.length;
     const usedFin=new Set();
     while(finishers.length<want&&fpool.length){
-      const f=fpool[Math.floor(Math.random()*fpool.length)];
+      const fresh=freshFamilies(fpool,picked.concat(finishers)), f=fresh[Math.floor(Math.random()*fresh.length)];
       if(!f)break;
       finishers.push(f); usedFin.add(f.n);
       fpool=fpool.filter(e=>!usedFin.has(e.n));
@@ -1737,7 +1768,7 @@ function unpackPlan(k){
   const g=GOALS[k.cfg.goal]||GOALS.maintain, ex=function(a){return (a||[]).map(lookupEx);};
   const fin=ex(k.f);
   return {focusLabel:k.fl,goal:k.cfg.deload?deloadGoal(g):g,indoor:ex(k.i),outdoor:ex(k.o),finishers:fin,finisher:fin[0]||null,cfg:k.cfg,
-    blocks:k.b?k.b.map(function(b){return b.length===2?{type:'superset',a:lookupEx(b[0]),b:lookupEx(b[1])}:{type:'single',ex:lookupEx(b[0])};}):null};
+    blocks:k.b?buildSupersets(ex(k.i)):null};   // Paare immer nach den aktuellen Regeln bilden
 }
 function persistProgram(){
   S.savedProgram=LAST_PROGRAM?{vary:!!LAST_PROGRAM.vary,weeks:LAST_PROGRAM.map(function(w){
@@ -1921,16 +1952,19 @@ function swapMain(plan,listKey,curName){
   const cur=db.find(e=>e.n===curName)||arr[idx];
   let pool=db.filter(e=>exAllowed(e,eq)&&usedNames.indexOf(e.n)===-1&&(!!e.outdoor===!!isOutdoor)&&e.m.some(m=>cur.m.indexOf(m)!==-1)&&(!e.adv||plan.cfg.advanced));
   if(!pool.length)return false;
+  pool=freshFamilies(pool,plan.indoor.concat(plan.outdoor,plan.finishers||[]).filter(e=>e.n!==curName));
   if(plan.cfg.superset){
     // Ist die getauschte Übung aktuell in einem Supersatz oder ungepaart?
-    let inPair=false;
+    let inPair=false, partner=null;
     if(plan.blocks){
       plan.blocks.forEach(function(b){
-        if(b.type==='superset'&&(b.a.n===curName||b.b.n===curName)) inPair=true;
+        if(b.type==='superset'&&(b.a.n===curName||b.b.n===curName)){inPair=true;partner=b.a.n===curName?b.b:b.a;}
       });
     }
     if(inPair){
       // Paar erhalten: gleicher primärer Muskel, möglichst gleiches Equipment
+      const fits=pool.filter(e=>pairScore(e,partner)>=0);
+      if(fits.length) pool=fits;
       const samePrim=pool.filter(e=>primaryMuscle(e)===primaryMuscle(cur));
       if(samePrim.length){
         const sameEq=samePrim.filter(e=>equipType(e)===equipType(cur));
