@@ -135,11 +135,20 @@ label.fld{display:block;font-size:15px;color:var(--mute);font-weight:600;margin:
 .ex>.ex-btns{flex:0 0 100%;margin-top:0;}
 .ex>.ex-desc-box,.ex>.mp-chart-box,.ex>.ex-gif-box{flex:0 0 100%;margin-top:4px;}
 .ex-btns,.ex-edit{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
-.ex-edit{display:none;flex:0 0 100%;margin-top:0;}.ex-edit.open{display:flex;}
+.ex>.ex-edit{display:none;flex:0 0 100%;}
+.ex>.ex-edit.open{display:flex;}
 .ex-swap{background:var(--raise);border:0;border-radius:19px;font-size:15px;font-weight:600;padding:5px 14px;min-height:38px;color:var(--ink);}
+.ex>.ex-btns{gap:6px;}
+.tog{padding:5px 10px;font-size:14.5px;}
+.tog:after{content:"";display:inline-block;width:8px;height:8px;margin:0 1px 3px 6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s;}
+.tog.open{background:var(--ink);color:var(--on);}
+.tog.open:after{transform:translateY(4px) rotate(225deg);}
 .mp-star{font-size:19px;margin-left:6px;color:var(--mute);user-select:none;}
 .mp-star.on,.al-star.on{color:var(--peach);}
 .ex-desc-box,.mp-chart-box,.ex-gif-box{margin-top:10px;display:none;font-size:16px;color:var(--ink);}
+.ex-desc-box.open,.mp-chart-box.open,.ex-gif-box.open{display:block;}
+.ex-desc-box,.mp-chart-box,.ex>.ex-edit{background:#0B2A31;border-radius:16px;padding:14px;}
+.mp-chart-box .al-loghist{background:none;margin:0;padding:0;}
 .ex-gif-box{background:#fff;border-radius:12px;overflow:hidden;max-width:320px;padding:4px;}
 .ex-gif-box img{width:100%;display:block;}
 .sets{flex:0 0 100%;}
@@ -584,7 +593,8 @@ body.playing #player{display:flex;}
   <div class="panel">
     <h2>Einstellungen</h2>
     <div class="toggle-row" style="margin-bottom:6px;"><label class="switch"><input type="checkbox" id="d-sound" aria-label="Ton beim Timer"><span class="slider"></span></label><span>Ton beim Timer</span></div>
-    <div class="actions"><button type="button" class="act" data-act="testsound">Ton testen</button></div>
+    <div class="toggle-row" id="d-loudrow"><label class="switch"><input type="checkbox" id="d-loud" aria-label="Auch bei Lautlos"><span class="slider"></span></label><span>Auch bei Lautlos<br><small style="font-size:15px;color:var(--mute);">Pausiert dafür Musik aus anderen Apps</small></span></div>
+    <p class="desc" id="d-soundstate" role="status" style="margin:12px 0 0;"></p>
   </div>
   <div class="panel">
     <h2>Daten sichern</h2>
@@ -593,7 +603,7 @@ body.playing #player{display:flex;}
     <div class="fld-row" style="margin-top:18px;"><label class="fld" for="d-import">Exportierte Datei importieren</label><input type="file" id="d-import" accept=".json,application/json" onchange="importData(event)"></div>
     <div id="d-status" role="status" style="font-size:16px;"></div>
   </div>
-  <div class="panel">
+  <div class="panel" id="d-install">
     <h2>Als App installieren</h2>
     <p class="desc">Am iPhone in Safari auf Teilen tippen und „Zum Home-Bildschirm“ wählen. Danach funktioniert die App auch ohne Internet.</p>
     <p class="desc">Die App am Home-Bildschirm hat einen eigenen Speicher. Exportiere deine Daten vorher in Safari und importiere sie dann in der App.</p>
@@ -613,7 +623,7 @@ function handleAction(el){
   if(act==='swap'){doSwap(el);}
   else if(act==='hide'){hideEx(el.getAttribute('data-ex'),el.getAttribute('data-list'));}
   else if(act==='print'){printPlan(el);}
-  else if(act==='mpedit'){const e=el.closest('.ex').querySelector('.ex-edit');el.textContent=e.classList.toggle('open')?'Fertig':'Anpassen';}
+  else if(PANELS[act]){togglePanel(el);}
   else if(act==='extraw'){toggleExtraWeight(el.getAttribute('data-ex'));}
   else if(act==='mpadd'){openMpSwapModal(el.getAttribute('data-mpday'),parseInt(el.getAttribute('data-bidx')),parseInt(el.getAttribute('data-eidx')),true);}
   else if(act==='mpremove'){removeMpExercise(el.getAttribute('data-mpday'),parseInt(el.getAttribute('data-bidx')),parseInt(el.getAttribute('data-eidx')));}
@@ -638,49 +648,31 @@ function handleAction(el){
   else if(act==='unhide'){unhide(el.getAttribute('data-ex'));}
   else if(act==='addmetric'){addMetric();}
   else if(act==='delmetric'){delMetric(parseInt(el.getAttribute('data-i')));}
-  else if(act==='testsound'){unlockSound();setTimeout(function(){beep('end');},120);}
   else if(act==='export'){exportData();}
   else if(act==='gensingle'){genSingle();}
   else if(act==='genprogram'){genProgram();}
   else if(act==='togglefav'){toggleFav(decodeURIComponent(el.getAttribute('data-ex')));}
-  else if(act==='togglegif'){toggleGif(el);}
-  else if(act==='toggledesc'){toggleDesc(el);}
   else if(act==='editnote'){openNoteEdit(el.getAttribute('data-ex'));}
   else if(act==='savenote'){var enc=el.getAttribute('data-ex');var inp=document.getElementById('noteinput');saveComment(decodeURIComponent(enc),inp?inp.value:'');}
   else if(act==='togglempdone'){toggleMyPlanDone(el.getAttribute('data-mpday'));}
   else if(act==='resetmyplandone'){resetMyPlanDone();}
   else if(act==='resetmyplan'){resetMyPlanDefault();}
   else if(act==='printmyplan'){printMyPlan();}
-  else if(act==='togglempchart'){toggleMpChart(el);}
   else if(act==='mpswap'){openMpSwapModal(el.getAttribute('data-mpday'),parseInt(el.getAttribute('data-bidx')),parseInt(el.getAttribute('data-eidx')));}
   else if(act==='mpfav'){toggleMyPlanFav(decodeURIComponent(el.getAttribute('data-ex')));}
 }
 
-function toggleGif(btn){
-  var parent=btn.closest('.ex')||btn.closest('.al-main');
-  if(!parent)return;
-  var box=parent.querySelector('.ex-gif-box');
+// Aufklappbare Bereiche: Knopf bleibt markiert, Pfeil dreht sich, pro Übung ist nur einer offen
+const PANELS={togglegif:'.ex-gif-box',toggledesc:'.ex-desc-box',togglempchart:'.mp-chart-box',mpedit:'.ex-edit'};
+function togglePanel(btn){
+  const box=btn.closest('.ex')||btn.closest('.al-main');
   if(!box)return;
-  if(box.style.display==='block'){
-    box.style.display='none';
-    btn.textContent='Video';
-  }else{
-    box.style.display='block';
-    btn.textContent='Video ausblenden';
-  }
-}
-function toggleDesc(btn){
-  var parent=btn.closest('.ex')||btn.closest('.al-main');
-  if(!parent)return;
-  var box=parent.querySelector('.ex-desc-box');
-  if(!box)return;
-  if(box.style.display==='block'){
-    box.style.display='none';
-    btn.textContent='Erklärung';
-  }else{
-    box.style.display='block';
-    btn.textContent='Ausblenden';
-  }
+  const open=!btn.classList.contains('open');
+  Object.keys(PANELS).forEach(function(k){
+    const b=box.querySelector('[data-act="'+k+'"]'),el=box.querySelector(PANELS[k]),on=open&&b===btn;
+    if(b){b.classList.toggle('open',on);b.setAttribute('aria-expanded',on);}
+    if(el)el.classList.toggle('open',on);
+  });
 }
 // Beschreibungstext in HTML-Absätze umwandeln
 function descToHtml(txt){
@@ -848,6 +840,7 @@ let S = {
   weightGoal:'lose',
   session:null,      // laufendes Training
   sound:true,
+  loud:false,        // Ton auch im Lautlos-Modus
   week:null,
   extraWeight:{}     // Zusatzgewicht je Übung an/aus
 };
@@ -901,6 +894,7 @@ function showView(v){
   if(v==='exlib'){renderCustom();renderHidden();}
   if(v==='body')renderMetrics();
   if(v==='alle')renderAlle();
+  clearSoundHint();
   window.scrollTo(0,0);
 }
 document.addEventListener('click',function(ev){const b=ev.target.closest('[data-go]');if(b)showView(b.getAttribute('data-go'));});
@@ -1415,21 +1409,45 @@ function openSheet(id,html,z){
 
 // =============== TON UND BILDSCHIRM ===============
 let AC=null,wakeLock=null;
+// iPhone: 'ambient' mischt sich mit Musik, schweigt aber bei Lautlos. 'playback' klingt immer, pausiert aber andere Musik.
+function soundMode(){try{if(navigator.audioSession)navigator.audioSession.type=S.loud?'playback':'ambient';}catch(e){}}
 function unlockSound(){           // muss durch einen Tipp ausgelöst werden (iPhone)
   try{
-    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}
-    if(AC&&AC.state!=='running')AC.resume().catch(function(){});
-  }catch(e){}
+    if(!AC||AC.state==='closed'){soundMode();const C=window.AudioContext||window.webkitAudioContext;if(!C)return Promise.resolve(false);AC=new C();}
+    if(AC.state==='running')return Promise.resolve(true);
+    const a=AC;
+    return Promise.race([a.resume(),new Promise(function(ok){setTimeout(ok,1500);})]).then(function(){return a.state==='running';}).catch(function(){return false;});
+  }catch(e){return Promise.resolve(false);}
 }
-function beep(kind){
+function resetSound(){if(AC){try{AC.close();}catch(e){}AC=null;}}
+function beep(kind,force){
   if(navigator.vibrate)try{navigator.vibrate(kind==='end'?[200,100,200]:120);}catch(e){}
-  if(!S.sound||!AC||AC.state!=='running')return;
+  if(!force&&!S.sound)return;
+  if(AC&&AC.state==='running'){playTones(kind);return;}
+  const t=Date.now();              // Ton war unterbrochen: aufwecken, aber nicht verspätet abspielen
+  unlockSound().then(function(ok){if(ok&&Date.now()-t<900)playTones(kind);});
+}
+function playTones(kind){
   const tones=kind==='tick'?[[660,0,.09]]:kind==='mid'?[[880,0,.16]]:[[880,0,.16],[880,.22,.16],[1175,.44,.36]];
   tones.forEach(function(t){
-    const o=AC.createOscillator(),g=AC.createGain(),at=AC.currentTime+t[1];
+    const o=AC.createOscillator(),g=AC.createGain(),at=AC.currentTime+.03+t[1];
     o.frequency.value=t[0];o.connect(g);g.connect(AC.destination);
-    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.5,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+t[2]);
+    g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.6,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+t[2]);
     o.start(at);o.stop(at+t[2]+.02);
+  });
+}
+// Beim Einschalten eines Schalters: Töne zur Probe, Hilfetext nur kurz
+let soundHint=null;
+function clearSoundHint(){clearTimeout(soundHint);document.getElementById('d-soundstate').textContent='';}
+function testSound(){
+  const st=document.getElementById('d-soundstate');clearSoundHint();
+  resetSound();                    // frisch starten, falls der Ton hängen geblieben ist
+  unlockSound().then(function(ok){
+    if(ok)playTones('end');
+    st.textContent=!ok?'Der Browser gibt den Ton gerade nicht frei. Schließe die App ganz und öffne sie neu.'
+      :S.loud?'Nichts gehört? Dann prüfe die Lautstärke und ob Kopfhörer verbunden sind.'
+      :'Nichts gehört? Dann ist dein iPhone wahrscheinlich auf lautlos. Schalte „Auch bei Lautlos“ ein.';
+    soundHint=setTimeout(clearSoundHint,12000);
   });
 }
 async function keepAwake(on){
@@ -1677,10 +1695,10 @@ function renderExRow(ex,idx,ctx,star,noRest){
   const favMark=isFav?' <span style="color:var(--peach);">★</span>':'';
   const noteHtml=note?`<div class="em" style="color:var(--blue);margin-top:3px;">${esc(note)}</div>`:'';
   
-  const gifBtn=ex.gif?`<button type="button" class="ex-swap" data-act="togglegif">Video</button>`:'';
+  const gifBtn=ex.gif?`<button type="button" class="ex-swap tog" aria-expanded="false" data-act="togglegif">Video</button>`:'';
   const gifBox=ex.gif?`<div class="ex-gif-box"><img src="${esc(ex.gif)}" alt="${esc(ex.n)}" loading="lazy"></div>`:'';
   const hasDesc=typeof EX_DESC!=='undefined'&&EX_DESC[ex.n];
-  const descBtn=hasDesc?`<button type="button" class="ex-swap" data-act="toggledesc">Erklärung</button>`:'';
+  const descBtn=hasDesc?`<button type="button" class="ex-swap tog" aria-expanded="false" data-act="toggledesc">Erklärung</button>`:'';
   const descBox=hasDesc?`<div class="ex-desc-box">${descToHtml(EX_DESC[ex.n])}</div>`:'';
 
   return `<div class="ex" data-exname="${enc}" data-list="${listKey}">
@@ -2343,10 +2361,10 @@ function renderAlle(){
     let muscleTags=ex.m.map(function(m){return '<span class="al-tag">'+(MNAMES[m]||m)+'</span>';}).join('');
     const advTag=ex.adv?'<span class="al-tag adv">fortgeschritten</span>':'';
     const custTag=ex.custom?'<span class="al-tag" style="color:var(--green);">eigene</span>':'';
-    const gifBtn=ex.gif?'<button type="button" class="ex-swap" data-act="togglegif">Video</button>':'';
+    const gifBtn=ex.gif?'<button type="button" class="ex-swap tog" aria-expanded="false" data-act="togglegif">Video</button>':'';
     const gifBox=ex.gif?'<div class="ex-gif-box"><img src="'+esc(ex.gif)+'" alt="'+esc(ex.n)+'" loading="lazy"></div>':'';
     const hasDesc=typeof EX_DESC!=="undefined"&&EX_DESC[ex.n];
-    const descBtn=hasDesc?'<button type="button" class="ex-swap" data-act="toggledesc">Erklärung</button>':'';
+    const descBtn=hasDesc?'<button type="button" class="ex-swap tog" aria-expanded="false" data-act="toggledesc">Erklärung</button>':'';
     const descBox=hasDesc?'<div class="ex-desc-box">'+descToHtml(EX_DESC[ex.n])+'</div>':'';
     const noteBlock=note?'<div class="al-note">'+esc(note)+'</div>':'';
     return '<div class="al-card" data-ex="'+enc+'">'+
@@ -2735,19 +2753,6 @@ function toggleMyPlanFav(name){
   autoSave();
   renderMyPlan();
 }
-function toggleMpChart(btn){
-  const parent = btn.closest('.ex');
-  if(!parent) return;
-  const box = parent.querySelector('.mp-chart-box');
-  if(!box) return;
-  if(box.style.display==='block'){
-    box.style.display='none';
-    btn.textContent='Verlauf';
-  }else{
-    box.style.display='block';
-    btn.textContent='Verlauf ausblenden';
-  }
-}
 
 // Übung ohne Pause an eine andere anhängen
 function addMpExercise(dayObj,bIdx,eIdx,name){
@@ -2852,14 +2857,14 @@ function renderMyPlanExRow(item, idx, dayId, bIdx, eIdx, restText, noRest, star)
   const note = (S.exComments||{})[ex.n];
   const noteHtml = note ? '<div class="em" style="color:var(--blue);margin-top:3px;">'+esc(note)+'</div>' : '';
 
-  const gifBtn = ex.gif ? '<button type="button" class="ex-swap" data-act="togglegif">Video</button>' : '';
+  const gifBtn = ex.gif ? '<button type="button" class="ex-swap tog" aria-expanded="false" data-act="togglegif">Video</button>' : '';
   const gifBox = ex.gif ? '<div class="ex-gif-box"><img src="'+esc(ex.gif)+'" alt="'+esc(ex.n)+'" loading="lazy"></div>' : '';
   const hasDesc = typeof EX_DESC!=='undefined' && EX_DESC[ex.n];
-  const descBtn = hasDesc ? '<button type="button" class="ex-swap" data-act="toggledesc">Erklärung</button>' : '';
+  const descBtn = hasDesc ? '<button type="button" class="ex-swap tog" aria-expanded="false" data-act="toggledesc">Erklärung</button>' : '';
   const descBox = hasDesc ? '<div class="ex-desc-box">'+descToHtml(EX_DESC[ex.n])+'</div>' : '';
 
   const histHtml = renderLogHistory(ex.n);
-  const chartBtn = histHtml ? '<button type="button" class="ex-swap" data-act="togglempchart">Verlauf</button>' : '';
+  const chartBtn = histHtml ? '<button type="button" class="ex-swap tog" aria-expanded="false" data-act="togglempchart">Verlauf</button>' : '';
   const chartBox = histHtml ? '<div class="mp-chart-box">'+histHtml+'</div>' : '';
 
   const durBased = isDurationBased(ex) || /Sek/.test(item.reps||'');
@@ -2873,7 +2878,7 @@ function renderMyPlanExRow(item, idx, dayId, bIdx, eIdx, restText, noRest, star)
     '<div class="ex-dose"><b>'+dose+'</b>'+(noRest?'<span style="color:var(--blue);font-weight:700;">direkt weiter</span>':'Pause '+restText)+'</div>'+
       '<div class="ex-btns">'+
         descBtn+gifBtn+chartBtn+
-        '<button type="button" class="ex-swap" data-act="mpedit">Anpassen</button>'+
+        '<button type="button" class="ex-swap tog" aria-expanded="false" data-act="mpedit">Anpassen</button>'+
       '</div>'+
     '<div class="ex-edit">'+
         '<button type="button" class="ex-swap" data-act="mpswap" data-mpday="'+dayId+'" data-bidx="'+bIdx+'" data-eidx="'+eIdx+'">Tauschen</button>'+
@@ -3036,8 +3041,11 @@ function renderAll(){
   myPlanFilter=null;
   syncUI();chkSound();renderMyPlan();initDayConfig();restoreGenerated();renderCustom();renderHidden();renderMetrics();renderAlle();
 }
-function chkSound(){document.getElementById('d-sound').checked=S.sound!==false;}
-document.getElementById('d-sound').addEventListener('change',function(e){S.sound=e.target.checked;autoSave();});
+function chkSound(){document.getElementById('d-sound').checked=S.sound!==false;document.getElementById('d-loud').checked=!!S.loud;document.getElementById('d-loudrow').style.display=S.sound!==false?'':'none';}
+document.getElementById('d-loud').addEventListener('change',function(e){S.loud=e.target.checked;autoSave();resetSound();if(S.loud)testSound();else clearSoundHint();});
+document.getElementById('d-sound').addEventListener('change',function(e){S.sound=e.target.checked;autoSave();chkSound();if(S.sound)testSound();else clearSoundHint();});
+// Installationshinweis nur im Browser zeigen, nicht in der installierten App
+if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)document.getElementById('d-install').style.display='none';
 loadLocal();
 renderAll();
 showView('myplan');
