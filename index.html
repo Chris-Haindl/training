@@ -57,8 +57,8 @@ h1,h2,h3{line-height:1.1;letter-spacing:-.4px;}
 .gear.active{color:var(--peach);}
 .wrap{max-width:760px;margin:0 auto;padding:4px 20px calc(env(safe-area-inset-bottom) + 100px);}
 .view{display:none;}.view.active{display:block;}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:100;background:#0B2A31;padding:0 8px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
-.navbtn{height:62px;border:0;background:none;color:var(--mute);font-size:16px;font-weight:600;position:relative;}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:100;background:#0B2A31;padding:0 8px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+.navbtn{height:62px;border:0;background:none;color:var(--mute);font-size:clamp(13px,3.9vw,16px);font-weight:600;position:relative;padding:0;}
 .navbtn.active{color:var(--peach);}
 .navbtn.active:before{content:"";position:absolute;left:22%;right:22%;top:0;height:5px;border-radius:0 0 5px 5px;background:var(--peach);}
 .segbar{display:none;background:#0B2A31;border-radius:26px;padding:4px;margin:4px 0 18px;}
@@ -221,6 +221,20 @@ label.fld{display:block;font-size:15px;color:var(--mute);font-weight:600;margin:
 .info.green h4{color:var(--green);}.info.coral h4{color:var(--red);}
 .log-item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-size:17px;min-height:46px;}
 
+/* Essen */
+.fd-opt{border:0;color:var(--ink);}.fd-opt.sel{color:var(--on);}.sheet .fd-opt{min-height:44px;font-size:15px;padding:8px 14px;}
+.fd-day{display:flex;gap:10px;margin:8px 0 10px;}.fd-day>div{flex:1;font-size:15px;color:var(--mute);}.fd-day b{display:block;font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1.1;color:var(--ink);}
+.fd-det{margin-top:10px;font-size:15px;color:var(--mute);}.fd-det summary{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;}
+.fd-card{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:20px;padding:16px;margin-top:12px;font-size:16px;}
+.fd-card>b{display:block;font-size:19px;font-weight:800;line-height:1.2;}.fd-meta,.fd-miss{display:block;color:var(--mute);font-size:15px;margin-top:6px;}
+.fd-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;}.fd-tags i{font-style:normal;font-size:14px;font-weight:600;background:var(--raise);border-radius:10px;padding:3px 10px;}
+.fd-tags i.ok{background:var(--green);color:var(--on);}.fd-tags i.mid{background:var(--peach);color:var(--on);}
+.fd-port{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;}.fd-port>div{display:flex;align-items:center;gap:8px;font-size:15px;}.fd-port .ex-swap{width:44px;min-height:44px;border-radius:22px;padding:0;font-size:20px;}
+.fd-ing{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);}.fd-ing span:first-child{flex:0 0 92px;font-weight:700;}.fd-ing em{font-style:normal;color:var(--peach);font-size:14px;font-weight:600;}
+.fd-ing span:first-child:empty{display:none;}
+.fd-st{padding-left:24px;margin-bottom:16px;}.fd-st li{margin-bottom:10px;padding-left:4px;}
+textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;font-size:17px;background:var(--card);color:var(--ink);}
+
 /* Fenster */
 .sheet-bg{position:fixed;inset:0;background:rgba(4,20,24,.72);overflow-y:auto;padding:24px 14px;-webkit-overflow-scrolling:touch;}
 .sheet{max-width:560px;margin:0 auto;background:var(--bg);border-radius:24px;padding:20px 18px;}
@@ -297,6 +311,7 @@ body.playing #player{display:flex;}
   <button type="button" class="navbtn" data-go="myplan">Training</button>
   <button type="button" class="navbtn" data-go="saved">Pläne</button>
   <button type="button" class="navbtn" data-go="alle">Übungen</button>
+  <button type="button" class="navbtn" data-go="food">Essen</button>
   <button type="button" class="navbtn" data-go="body">Werte</button>
 </nav>
 <div id="player" role="dialog" aria-label="Training"></div>
@@ -488,6 +503,9 @@ body.playing #player{display:flex;}
   <div id="p-output"></div>
 </div>
 
+<!-- ============ ESSEN ============ -->
+<div class="view" id="view-food"><div id="fd-body"></div></div>
+
 <!-- ============ BODY ============ -->
 <div class="view" id="view-body">
   <div class="panel">
@@ -503,6 +521,7 @@ body.playing #player{display:flex;}
     <h2>Mein Ziel</h2>
     <p class="desc">Danach richtet sich die Bewertung deines Trends.</p>
     <div class="opt-grid" id="b-goalOpts">
+      <div class="opt" data-wg="recomp">Körperfett reduzieren</div>
       <div class="opt" data-wg="lose">Abnehmen</div>
       <div class="opt" data-wg="hold">Halten</div>
       <div class="opt" data-wg="gain">Aufbauen</div>
@@ -659,6 +678,7 @@ function handleAction(el){
   else if(act==='resetmyplan'){resetMyPlanDefault();}
   else if(act==='printmyplan'){printMyPlan();}
   else if(act==='mpswap'){openMpSwapModal(el.getAttribute('data-mpday'),parseInt(el.getAttribute('data-bidx')),parseInt(el.getAttribute('data-eidx')));}
+  else if(act.startsWith('fd-')){foodAction(act,el);}
   else if(act==='mpfav'){toggleMyPlanFav(decodeURIComponent(el.getAttribute('data-ex')));}
 }
 
@@ -838,6 +858,7 @@ let S = {
   savedProgram:null, // zuletzt erstelltes Mehrwochen-Programm
   savedSingle:null,  // zuletzt erstellter Einzelplan
   weightGoal:'lose',
+  food:{have:["Eier", "Topfen", "Feta", "Mozzarella", "Parmesan", "Bergkäse", "Gouda", "Frischkäse", "Ziegenkäse", "Milch", "Sauerrahm", "Schlagobers", "Eiweißpulver", "Räuchertofu", "Rote Linsen", "Berglinsen", "Belugalinsen", "Kichererbsen", "Kidneybohnen", "Paradeiser", "Paprika", "Gurke", "Brokkoli", "Karotten", "Tiefkühlspinat", "Mais", "Zwiebel", "Knoblauch", "Vogerlsalat", "Avocado", "Oliven", "Getrocknete Paradeiser", "Kartoffeln", "Reis", "Nudeln", "Linsennudeln", "Bulgur", "Quinoa", "Hirse", "Polenta", "Dinkel", "Reisnudeln", "Wraps", "Vollkornbrot", "Toast", "Knödelbrot", "Haferflocken", "Mehl", "Semmelbrösel", "Passierte Paradeiser", "Paradeisermark", "Kokosmilch", "Gemüsebrühe", "Sojasauce", "Senf", "Pesto", "Erdnussmus", "Tahin", "Balsamico", "Walnüsse", "Mandeln", "Cashews", "Leinsamen", "Zitrone"],favs:[],hidden:[],own:[],portions:2},
   session:null,      // laufendes Training
   sound:true,
   loud:false,        // Ton auch im Lautlos-Modus
@@ -875,6 +896,7 @@ const GROUPS={
   myplan:['myplan'],
   saved:['saved','single','program'],
   alle:['alle','exlib'],
+  food:['food'],
   body:['body'],
   data:['data']
 };
@@ -892,6 +914,7 @@ function showView(v){
   if(v==='myplan')renderMyPlan();
   if(v==='saved')renderPlans();
   if(v==='exlib'){renderCustom();renderHidden();}
+  if(v==='food')renderFood();
   if(v==='body')renderMetrics();
   if(v==='alle')renderAlle();
   clearSoundHint();
@@ -2218,7 +2241,7 @@ function renderMetrics(){
       else{
         arrow=diff<0?'▼':'▲';txt=(diff>0?'+':'')+diff.toFixed(1).replace('.',',')+' '+unit+'/Woche';
         // Grün = passt zum Ziel, Rot = passt nicht (CSS-Klassen: down grün, up rot)
-        const good=unit==='%'?(goal==='lose'?diff<0:null):(goal==='lose'?diff<0:goal==='gain'?diff>0:false);
+        const good=unit==='%'?(goal==='lose'||goal==='recomp'?diff<0:null):goal==='recomp'?null:(goal==='lose'?diff<0:goal==='gain'?diff>0:false);
         cls=good===null?'flat':(good?'down':'up');
       }
     }
@@ -2260,6 +2283,12 @@ function interpretTrend(wAvg,kAvg){
   }
   const pct=w/wAvg[wAvg.length-2].v*100;
   if(pct<-1)return box('coral','Sehr schnelle Abnahme','Du verlierst mehr als 1 % deines Körpergewichts pro Woche. Dabei geht leichter auch Muskelmasse verloren. Iss etwas mehr und plane genug Erholung ein. Bei ungewollter Abnahme oder Beschwerden bitte ärztlich abklären.'+wait);
+  if(goal==='recomp'){
+    if(k===null)return box('','Körperfett fehlt','Für dieses Ziel zählt der Körperfettwert. Trage ihn zusammen mit dem Gewicht ein, immer unter gleichen Bedingungen.');
+    if(k<-0.2)return box('green','Passt zum Ziel','Dein Körperfett sinkt. Halten oder steigen auch deine Trainingsgewichte, bleibt die Muskelmasse wahrscheinlich erhalten.'+wait);
+    if(k>0.2)return box('coral','Körperfett steigt','Das passt nicht zu deinem Ziel. Prüfe zuerst Portionsgrößen und Nüsse am Abend.'+wait);
+    return box('','Körperfett stabil',(Math.abs(w)<=0.15?'Auch dein Gewicht bleibt gleich. Hält das 3 Wochen an, iss täglich 100 bis 150 kcal weniger.':'Dein Gewicht verändert sich, der Körperfettwert noch nicht.')+wait);
+  }
   if(goal==='lose'){
     if(w>0.15)return box('coral','Gewicht steigt','Das passt nicht zu deinem Ziel Abnehmen. Der größte Hebel ist meist die Ernährung, nicht mehr Training.'+wait);
     if(w<-0.15)return box('green','Passt zum Ziel','Dein Wochenschnitt sinkt in einem vernünftigen Tempo. Bleiben deine Trainingsgewichte stabil, spricht das dafür, dass du die Muskeln hältst.');
@@ -2424,6 +2453,283 @@ function renderHidden(){
   c.innerHTML=S.hiddenEx.map(n=>`<span class="hidden-ex-tag" data-act="unhide" data-ex="${encodeURIComponent(n)}">${esc(n)} ✕</span>`).join('');
 }
 function unhide(enc){const n=decodeURIComponent(enc);S.hiddenEx=S.hiddenEx.filter(x=>x!==n);renderHidden();autoSave();}
+
+// =============== ESSEN ===============
+// Mengen und Zeiten aus der verlinkten Quelle, Schritte in eigenen Worten.
+// Zutat: [Menge, Einheit, Text, Vorratsname]. Ohne Vorratsname zählt sie nicht als fehlend.
+// v:'q' = Nährwerte laut Quelle, v:'b' = berechnet (Richtwert). take = zum Mitnehmen.
+const RECIPES=[
+{id:'onepot',n:'One-Pot-Pasta mit Zucchini, Brokkoli und Feta',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/one-pot-pasta',t:15,p:4,k:612,e:29,v:'q',cat:'Nudeln',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ ing:[[500,'g','Vollkorn-Penne','Nudeln'],[1,'','Brokkoli','Brokkoli'],[1,'','Zucchini','Zucchini'],[1,'','rote Zwiebel','Zwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[1,'l','Gemüsebrühe','Gemüsebrühe'],[4,'EL','Frischkäse','Frischkäse'],[50,'g','getrocknete Paradeiser','Getrocknete Paradeiser'],[100,'g','Feta','Feta'],[5,'g','Basilikum','Basilikum'],[0,'','Salz, Pfeffer']],
+ st:['Zwiebel und Knoblauch schneiden, Zucchini in Scheiben, Brokkoli in Röschen.','Gemüse und rohe Nudeln mit der Brühe in einen großen Topf geben und stark aufkochen.','Frischkäse einrühren, Hitze reduzieren und 7 bis 8 Minuten köcheln, ab und zu umrühren.','Basilikum, Paradeiser und Feta zerkleinern, untermischen und abschmecken.']},
+{id:'erbsennudeln',n:'Linsennudeln mit Paprika und Joghurtsoße',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/erbsennudeln-mit-paprika-und-pinienkernen',t:25,p:4,k:409,e:26,v:'q',cat:'Nudeln',take:'Joghurtsoße getrennt einpacken. Hält gekühlt etwa 2 Tage (Einschätzung).',
+ ing:[[300,'g','Erbsen- oder Linsennudeln','Linsennudeln'],[3,'','Paprika','Paprika'],[1,'','rote Zwiebel','Zwiebel'],[2,'','Knoblauchzehen','Knoblauch'],[300,'g','Joghurt (3,5 %)','Joghurt'],[3,'EL','Pinienkerne','Pinienkerne'],[1,'','Bio-Zitrone','Zitrone'],[1,'Handvoll','Petersilie','Petersilie'],[1,'EL','Balsamico','Balsamico'],[3,'EL','Olivenöl'],[1,'TL','Oregano'],[0,'','Salz, Pfeffer']],
+ st:['Zwiebel und Knoblauch fein würfeln, Paprika würfeln.','Zwiebel im Öl 3 Minuten andünsten, Paprika 3 bis 4 Minuten mitbraten.','Knoblauch und Oregano zugeben, mit Balsamico ablöschen und zugedeckt 3 bis 4 Minuten dünsten.','Pinienkerne ohne Fett 3 Minuten rösten. Nudeln 7 bis 9 Minuten kochen.','Joghurt mit Salz, Pfeffer, etwas Zitronenschale und Saft sowie Petersilie verrühren. Alles anrichten.'],
+ tip:'Keine Pinienkerne zuhause? Mandeln oder Walnüsse gehen auch.'},
+{id:'linsenbol',n:'Linsen-Bolognese mit Räuchertofu',src:'Bianca Zapatka',url:'https://biancazapatka.com/de/linsen-bolognese-mit-spaghetti-vegan-einfach/',t:30,p:2,k:625,e:41,v:'b',cat:'Nudeln',take:'Laut Quelle einige Tage im Kühlschrank haltbar, die Soße lässt sich einfrieren.',
+ adj:'Räuchertofu statt 100 g Pilze. 120 g Linsennudeln statt 250 g Spaghetti. Nährwerte dafür neu berechnet.',
+ ing:[[125,'g','rote Linsen','Rote Linsen'],[100,'g','Räuchertofu','Räuchertofu'],[120,'g','Linsennudeln','Linsennudeln'],[1,'','Zwiebel','Zwiebel'],[1,'','Karotte','Karotten'],[2,'','Knoblauchzehen','Knoblauch'],[250,'g','passierte Paradeiser','Passierte Paradeiser'],[200,'g','stückige Paradeiser','Dosenparadeiser'],[240,'ml','Gemüsebrühe','Gemüsebrühe'],[1,'EL','Paradeisermark','Paradeisermark'],[1,'EL','Olivenöl'],[2,'TL','italienische Kräuter'],[0,'','Salz, Pfeffer, etwas Zucker']],
+ st:['Zwiebel im Öl 2 Minuten glasig braten.','Karotte und fein zerbröselten Räuchertofu zugeben und 5 bis 7 Minuten braten.','Paradeisermark, Kräuter und Knoblauch 1 bis 2 Minuten mitrösten.','Linsen, Paradeiser und Brühe einrühren und zugedeckt 15 bis 20 Minuten köcheln, bis die Linsen weich sind. Bei Bedarf Wasser nachgießen.','Inzwischen die Nudeln kochen und mit der Soße servieren.']},
+{id:'veggiebol',n:'Schnelle Bolognese mit roten Linsen',src:'REWE',url:'https://www.rewe.de/rezepte/veggie-bolognese-rote-linsen/',t:20,p:2,k:440,e:27,v:'b',cat:'Nudeln',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'Linsennudeln statt Linguine, dadurch mehr Eiweiß. Original: 468 kcal, 18,7 g Eiweiß.',
+ ing:[[70,'g','rote Linsen','Rote Linsen'],[125,'g','Linsennudeln','Linsennudeln'],[1,'','rote Zwiebel','Zwiebel'],[400,'g','Dosenparadeiser','Dosenparadeiser'],[300,'ml','Wasser'],[1,'EL','Olivenöl'],[1,'Spritzer','Zitronensaft','Zitrone'],[1,'Msp.','Kreuzkümmel'],[2,'TL','Koriander, gehackt','Koriander'],[0,'','Paprikapulver, Salz, Pfeffer']],
+ st:['Zwiebel würfeln und im Öl andünsten.','Linsen kurz mitdünsten, Wasser zugießen und zugedeckt 6 bis 8 Minuten kochen.','Paradeiser zugeben, aufkochen und mit den Gewürzen und Zitronensaft abschmecken.','Nudeln nach Packung kochen, mit der Soße anrichten und mit Koriander bestreuen.']},
+{id:'chili',n:'Kürbis-Chili mit Linsen und Bohnen',src:'Bianca Zapatka',url:'https://biancazapatka.com/de/kuerbis-chili/',t:30,p:4,k:360,e:19,v:'q',cat:'Eintopf und Curry',take:'Laut Quelle bis zu 5 Tage im Kühlschrank, eingefroren 2 bis 3 Monate.',
+ ing:[[140,'g','rote Linsen','Rote Linsen'],[240,'g','Kidneybohnen (Dose)','Kidneybohnen'],[240,'g','Mais (Dose)','Mais'],[320,'g','Hokkaido-Kürbis','Kürbis'],[1,'','rote Paprika','Paprika'],[1,'','Zwiebel','Zwiebel'],[4,'','Knoblauchzehen','Knoblauch'],[400,'g','Dosenparadeiser','Dosenparadeiser'],[420,'ml','Gemüsebrühe','Gemüsebrühe'],[1,'EL','Paradeisermark','Paradeisermark'],[2,'TL','Kakaopulver','Kakao'],[1,'EL','Rapsöl'],[3,'TL','Kürbisgewürz','Kürbisgewürz'],[1,'TL','Kreuzkümmel'],[1,'TL','Paprikapulver'],[1,'TL','Chilipulver'],[0,'','Salz, Pfeffer']],
+ st:['Zwiebel im Öl 2 bis 3 Minuten glasig braten, Knoblauch 1 Minute mitbraten.','Gewürze, Kakao und Paradeisermark 1 Minute anrösten.','Paprika- und Kürbiswürfel 1 bis 2 Minuten anbraten, Linsen unterrühren.','Paradeiser und Brühe zugeben, aufkochen und zugedeckt etwa 10 Minuten köcheln.','Bohnen und Mais zugeben, weitere 5 bis 10 Minuten köcheln und abschmecken.'],
+ tip:'Ideal für die Wochenmenge. Ein Klecks Topfen hebt das Eiweiß.'},
+{id:'dalplus',n:'Linsen-Dal, eiweißreiche Variante',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/linsen-dal',t:25,p:4,k:500,e:26,v:'b',cat:'Eintopf und Curry',take:'Hält gekühlt etwa 3 Tage (Einschätzung).',
+ adj:'Doppelte Menge Linsen, halbe Kokosmilch, mehr Brühe, keine Kokoschips. Nährwerte dafür neu berechnet, ohne Reis.',
+ ing:[[400,'g','rote Linsen','Rote Linsen'],[200,'ml','Kokosmilch','Kokosmilch'],[1.2,'l','Gemüsebrühe','Gemüsebrühe'],[2,'','Schalotten oder kleine Zwiebeln','Zwiebel'],[2,'','Knoblauchzehen','Knoblauch'],[30,'g','Ingwer','Ingwer'],[2,'EL','Paradeisermark','Paradeisermark'],[2,'EL','Öl'],[1,'TL','Kurkuma','Kurkuma'],[0.5,'TL','Koriander, gemahlen'],[0.5,'TL','Kreuzkümmel'],[2,'EL','Limetten- oder Zitronensaft','Zitrone'],[0,'','Chili, Salz, Pfeffer']],
+ st:['Schalotten, Knoblauch und Ingwer fein würfeln und im Öl 5 Minuten andünsten.','Gewürze und Paradeisermark kurz mitdünsten, mit der Brühe ablöschen.','Kokosmilch und Linsen zugeben und 10 bis 15 Minuten köcheln, bis die Linsen weich sind. Bei Bedarf Brühe nachgießen.','Mit Zitronensaft, Salz, Pfeffer und Chili abschmecken.']},
+{id:'dal',n:'Linsen-Dal (Original)',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/linsen-dal',t:25,p:4,k:493,e:15,v:'q',cat:'Eintopf und Curry',take:'Hält gekühlt etwa 3 Tage (Einschätzung).',
+ ing:[[200,'g','rote Linsen','Rote Linsen'],[400,'ml','Kokosmilch','Kokosmilch'],[500,'ml','Gemüsebrühe','Gemüsebrühe'],[60,'g','Kokoschips','Kokoschips'],[2,'','Schalotten','Zwiebel'],[2,'','Knoblauchzehen','Knoblauch'],[30,'g','Ingwer','Ingwer'],[2,'EL','Paradeisermark','Paradeisermark'],[2,'EL','Sesamöl'],[1,'TL','Kurkuma','Kurkuma'],[0.5,'TL','Koriander, gemahlen'],[0.5,'TL','Kreuzkümmel'],[10,'g','frischer Koriander','Koriander'],[2,'EL','Limettensaft','Zitrone'],[0,'','Chili, Salz, Pfeffer']],
+ st:['Schalotten, Knoblauch und Ingwer fein würfeln und im Öl 5 Minuten andünsten.','Gewürze und Paradeisermark kurz mitdünsten, mit Brühe ablöschen.','Kokosmilch und Linsen zugeben und etwa 10 Minuten köcheln.','Kokoschips ohne Fett 3 Minuten rösten.','Mit Koriander und Limettensaft abschmecken, Kokoschips darüberstreuen.']},
+{id:'thai',n:'Thai-Erdnuss-Nudelsuppe mit Tofu',src:'Bianca Zapatka',url:'https://biancazapatka.com/de/thai-erdnuss-nudelsuppe/',t:30,p:4,k:620,e:30,v:'b',cat:'Eintopf und Curry',
+ adj:'Mehr Tofu statt 350 g Pilze, halbe Kokosmilch, 200 g statt 250 g Nudeln. Die Quelle nennt fürs Original 380 kcal. Nachgerechnet sind es eher 700, deshalb die berechneten Werte.',
+ ing:[[500,'g','Tofu oder Räuchertofu','Räuchertofu'],[200,'g','Ramen- oder Reisnudeln','Reisnudeln'],[200,'ml','Kokosmilch','Kokosmilch'],[1,'l','Gemüsebrühe','Gemüsebrühe'],[80,'g','Erdnussmus','Erdnussmus'],[1,'EL','Currypaste','Currypaste'],[3,'EL','Sojasauce','Sojasauce'],[2,'','Knoblauchzehen','Knoblauch'],[1,'TL','Ingwer, gerieben','Ingwer'],[2,'EL','Öl'],[2,'TL','Honig'],[1,'Spritzer','Zitronensaft','Zitrone']],
+ st:['Knoblauch und Ingwer in etwas Öl 1 bis 2 Minuten anrösten, Currypaste kurz mitschwitzen.','Kokosmilch und Brühe zugeben und aufkochen. Erdnussmus, 2 EL Sojasauce und Honig einrühren, 10 Minuten köcheln.','Tofu trocken tupfen, würfeln, im restlichen Öl rundum knusprig braten und mit 1 EL Sojasauce ablöschen.','Nudeln etwa 5 Minuten in der Suppe ziehen lassen. Mit Tofu und Zitronensaft servieren.'],
+ tip:'Frisch essen, die Nudeln werden sonst matschig.'},
+{id:'beluga',n:'Belugalinsensalat mit Feta und Bulgur',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/belugalinsensalat',t:30,p:4,k:557,e:24,v:'q',cat:'Salate und Bowls',take:'Hält gekühlt etwa 3 Tage (Einschätzung).',
+ adj:'Original für 6 Portionen, hier als Hauptspeise für 4. Frühlingszwiebel nur gedünstet.',
+ ing:[[200,'g','Belugalinsen','Belugalinsen'],[100,'g','Bulgur','Bulgur'],[200,'g','Feta','Feta'],[100,'g','getrocknete Paradeiser','Getrocknete Paradeiser'],[80,'g','Oliven','Oliven'],[0.5,'Bund','Frühlingszwiebel','Frühlingszwiebel'],[1,'','Granatapfel','Granatapfel'],[2,'Handvoll','Basilikum, Petersilie','Petersilie'],[5,'EL','Olivenöl'],[2,'EL','Balsamico','Balsamico'],[1,'TL','Kreuzkümmel'],[2,'TL','italienische Kräuter'],[0,'','Salz, Pfeffer']],
+ st:['Linsen 25 Minuten kochen, abgießen und kalt abspülen.','Bulgur 10 Minuten garen, auflockern und ausdampfen lassen.','Frühlingszwiebel in 1 EL Öl 3 Minuten glasig dünsten.','Paradeiser und Oliven schneiden, Feta zerbröseln, Kräuter hacken.','Restliches Öl, Balsamico und Gewürze verrühren, alles mischen und Granatapfelkerne darüberstreuen.'],
+ tip:'Der Granatapfel ist verzichtbar.'},
+{id:'quinoa',n:'Quinoa-Salat im Glas mit Kichererbsen',src:'Bianca Zapatka',url:'https://biancazapatka.com/de/quinoa-salat-mit-kichererbsen/',t:30,p:2,k:576,e:25,v:'q',cat:'Salate und Bowls',take:'Laut Quelle 2 bis 3 Tage im Kühlschrank. Quinoa vorher ganz auskühlen lassen.',
+ ing:[[120,'g','Quinoa','Quinoa'],[1,'Dose','Kichererbsen','Kichererbsen'],[1,'','große Karotte','Karotten'],[1,'','Paprika','Paprika'],[0.5,'','Gurke','Gurke'],[150,'g','Cocktailparadeiser','Paradeiser'],[2,'Handvoll','Babyspinat, Rucola oder Vogerlsalat','Vogerlsalat'],[3,'EL','Kürbis- oder Sonnenblumenkerne','Kürbiskerne'],[3,'EL','Tahin','Tahin'],[2,'EL','Zitronensaft','Zitrone'],[1,'TL','Honig oder Sirup'],[5,'EL','Wasser'],[0,'','Kräuter, Salz, Pfeffer']],
+ st:['Quinoa abspülen, nach Packung kochen und auskühlen lassen.','Kichererbsen abspülen, Karotte raspeln, Paprika und Gurke würfeln, Paradeiser halbieren.','Tahin, Zitronensaft, Honig, Wasser, Salz und Pfeffer cremig rühren.','Ins Glas schichten: Dressing, Kichererbsen, Quinoa, festes Gemüse, Paradeiser, Salat, Kerne. Vor dem Essen schütteln.']},
+{id:'brokkoli',n:'Gratinierter Brokkoli mit Feta und Curry-Dip',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/gratinierter-brokkoli-mit-curry-dip-0',t:30,p:2,k:643,e:39,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[1,'','Brokkoli','Brokkoli'],[200,'g','Feta','Feta'],[250,'g','Joghurt (3,5 %)','Joghurt'],[1,'','Knoblauchzehe','Knoblauch'],[2,'EL','Pinienkerne','Pinienkerne'],[1,'EL','Olivenöl'],[3,'Spritzer','Zitronensaft','Zitrone'],[1,'TL','Curry'],[0.5,'TL','Paprikapulver'],[1,'Prise','Zimt'],[0,'','Salz, Pfeffer']],
+ st:['Ofen auf 225 °C vorheizen (Umluft 200 °C). Brokkoli im Ganzen 5 bis 6 Minuten in Salzwasser garen.','Knoblauch hacken und mit Joghurt, Gewürzen und Zitronensaft verrühren.','Brokkoli in 1 cm dicke Scheiben schneiden, auf ein Blech legen und mit Feta, Pinienkernen, Pfeffer und Öl belegen.','Etwa 10 Minuten überbacken und mit dem Dip servieren.'],
+ tip:'Laut meiner Nachrechnung sind es eher 30 g Eiweiß, auch das passt.'},
+{id:'sticky',n:'Sticky Tofu süß-sauer mit Reis',src:'Bianca Zapatka',url:'https://biancazapatka.com/de/marinierter-tofu-mit-suess-sauer-sosse/',t:25,p:2,k:675,e:27,v:'b',cat:'Pfanne, Ofen und Eier',
+ adj:'Halbe Menge Stärke und Süße, dazu 50 g Reis pro Person. Die Quelle nennt 457 kcal, der Reis ist dabei vermutlich nicht dabei. Deshalb neu berechnet.',
+ ing:[[300,'g','Tofu oder Räuchertofu','Räuchertofu'],[100,'g','Reis','Reis'],[3,'EL','Speisestärke','Speisestärke'],[3,'EL','Sojasauce','Sojasauce'],[2,'EL','Öl'],[2,'EL','Paradeisermark','Paradeisermark'],[2,'EL','Honig oder Sirup'],[1,'EL','Essig'],[2,'','Knoblauchzehen','Knoblauch'],[1,'TL','Ingwer, gerieben','Ingwer'],[120,'ml','Wasser'],[0.5,'TL','Chiliflocken']],
+ st:['Reis aufsetzen. 2 TL der Stärke mit dem Wasser verrühren.','Knoblauch, Ingwer und Chili in etwas Öl anschwitzen. Paradeisermark, Honig, 1 EL Sojasauce, Essig und das Stärkewasser einrühren und eindicken lassen.','Tofu ausdrücken, würfeln und mit restlicher Stärke, 2 EL Sojasauce und etwas Öl mischen.','Tofu im restlichen Öl etwa 3 Minuten pro Seite knusprig braten. Hitze reduzieren, Soße unterrühren und mit Reis servieren.']},
+{id:'bratreis',n:'Gemüse-Bratreis mit Erdnuss-Soße und Tofu',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/gemuese-brat-reis-mit-erdnuss-sauce-und-tofu-1',t:25,p:4,k:610,e:30,v:'b',cat:'Pfanne, Ofen und Eier',take:'Rasch abkühlen, kalt stellen und am nächsten Tag essen, gut durcherhitzt.',
+ adj:'Mengen wie im Original. Die Quelle nennt 507 kcal und 18 g Eiweiß, nachgerechnet ist es mehr. Deshalb die berechneten Werte.',
+ ing:[[400,'g','Tofu oder Räuchertofu','Räuchertofu'],[250,'g','Reis','Reis'],[4,'','Karotten','Karotten'],[400,'g','Tiefkühlerbsen','Tiefkühlerbsen'],[1,'Bund','Frühlingszwiebel','Frühlingszwiebel'],[45,'g','Erdnüsse','Erdnüsse'],[1,'EL','Erdnussmus','Erdnussmus'],[2,'EL','Sojasauce','Sojasauce'],[3,'EL','Limetten- oder Zitronensaft','Zitrone'],[10,'g','Ingwer','Ingwer'],[1,'','Knoblauchzehe','Knoblauch'],[2,'EL','Öl'],[2,'TL','Sesam','Sesam'],[0,'','Chili, Koriander, Salz, Pfeffer']],
+ st:['Reis etwa 15 Minuten garen und ausdampfen lassen. Erbsen 5 Minuten kochen.','Ingwer, Knoblauch und Karottenscheiben in der Hälfte des Öls 5 Minuten andünsten. Frühlingszwiebel, Erbsen und Reis zugeben und 5 Minuten mitbraten.','Tofu würfeln und im restlichen Öl bei starker Hitze 5 Minuten rundum anbraten.','Erdnussmus, Sojasauce, Zitronensaft und 3 EL Wasser verrühren, die Hälfte der gehackten Nüsse und Sesam zugeben.','Reis und Tofu anrichten, Soße und restliche Nüsse darüber.']},
+{id:'kaeseomelett',n:'Käseomelett mit Frühlingszwiebeln',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/kaeseomelett-mit-fruehlingszwiebeln',t:25,p:4,k:366,e:24,v:'q',cat:'Pfanne, Ofen und Eier',
+ adj:'Alle Zwiebeln werden mitgedünstet, keine rohen Ringe als Garnitur.',
+ ing:[[8,'','Eier','Eier'],[150,'g','Bergkäse','Bergkäse'],[2,'','rote Zwiebeln','Zwiebel'],[1,'Bund','Frühlingszwiebel','Frühlingszwiebel'],[1,'EL','Olivenöl'],[4,'TL','Butter'],[0,'','Salz, Pfeffer']],
+ st:['Zwiebeln würfeln, Frühlingszwiebel in Ringe schneiden und alles im Öl 3 Minuten dünsten.','Eier verquirlen, würzen und den geriebenen Käse unterrühren.','Pro Omelett 1 TL Butter erhitzen, Zwiebeln und ein Viertel der Eimasse zugeben und 4 bis 5 Minuten stocken lassen, dann zusammenklappen.','Fertige Omeletts im Ofen bei 80 °C warm halten.']},
+{id:'shakshuka',n:'Spinat-Shakshuka mit Feta',src:'Küchengötter',url:'https://www.kuechengoetter.de/rezepte/spinat-shakshuka-97188',t:25,p:2,k:230,e:19,v:'q',cat:'Pfanne, Ofen und Eier',
+ adj:'Frühlingszwiebel komplett mitgebraten, nichts bleibt roh.',
+ ing:[[450,'g','Blattspinat (frisch oder tiefgekühlt)','Tiefkühlspinat'],[2,'','Eier','Eier'],[50,'g','Feta (im Original 9 % Fett)','Feta'],[3,'','Frühlingszwiebeln','Frühlingszwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[1,'EL','Olivenöl'],[0.25,'TL','Kreuzkümmel'],[1,'TL','Zatar (oder Thymian und Sesam)'],[0,'','Chili, Salz, Pfeffer']],
+ st:['Frühlingszwiebel, Knoblauch und Kreuzkümmel im Öl goldbraun rösten.','Spinat zugeben und zugedeckt zusammenfallen lassen. Tiefkühlspinat vorher auftauen und ausdrücken. Würzen.','Zwei Mulden drücken, Eier hineingeben und zugedeckt 5 bis 8 Minuten stocken lassen.','Feta darüberkrümeln.'],
+ tip:'Sehr leicht. Mit einer Scheibe Vollkornbrot und einem zweiten Ei wird es eine volle Mahlzeit.'},
+{id:'tortilla',n:'Tortilla mit Spiegelei und Paradeisersoße',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/tortilla-mit-spiegelei',t:25,p:4,k:365,e:12,v:'q',cat:'Pfanne, Ofen und Eier',
+ adj:'Rohe Frühlingszwiebel in der Salsa weggelassen.',
+ ing:[[4,'','Vollkorn-Wraps','Wraps'],[4,'','Eier','Eier'],[200,'g','Dosenparadeiser','Dosenparadeiser'],[3,'EL','Ajvar','Ajvar'],[1,'EL','Paradeisermark','Paradeisermark'],[3,'','Schalotten','Zwiebel'],[2,'','Knoblauchzehen','Knoblauch'],[2,'','rote Chilis'],[1,'','Gurke','Gurke'],[10,'g','Basilikum','Basilikum'],[2,'EL','Limetten- oder Zitronensaft','Zitrone'],[4,'EL','Olivenöl'],[0,'','Salz, Pfeffer']],
+ st:['Schalotten, Knoblauch und Chili hacken und in etwas Öl anschwitzen. Paradeisermark, Paradeiser und Ajvar zugeben und etwa 10 Minuten einkochen.','Gurke und Basilikum klein schneiden, mit Zitronensaft, etwas Öl, Salz und Pfeffer mischen.','Wraps bei 80 °C etwa 5 Minuten anwärmen.','Eier 3 bis 4 Minuten braten. Wraps mit Soße, Ei und Salsa belegen.']},
+{id:'pfannkuchen',n:'Spinat-Palatschinken mit Kichererbsen',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/spinat-pfannkuchen-mit-kichererbsen-fuellung-0',t:25,p:3,k:646,e:25,v:'q',cat:'Pfanne, Ofen und Eier',take:'Fülle getrennt einpacken. Hält gekühlt etwa 2 Tage (Einschätzung).',
+ ing:[[250,'g','Dinkel-Vollkornmehl','Mehl'],[2,'','Eier','Eier'],[100,'g','Spinat','Tiefkühlspinat'],[200,'ml','Haferdrink oder Milch','Milch'],[240,'g','Kichererbsen (Dose)','Kichererbsen'],[200,'g','Joghurt (3,5 %)','Joghurt'],[2,'TL','Tahin','Tahin'],[1,'EL','Zitronensaft','Zitrone'],[1,'','Apfel','Apfel'],[1,'Handvoll','Petersilie','Petersilie'],[2,'EL','Olivenöl'],[0.5,'TL','Kreuzkümmel'],[0,'','Salz, Pfeffer']],
+ st:['Spinat (aufgetaut und ausgedrückt), halbe Petersilie, Mehl, Eier, Haferdrink und 1 Prise Salz pürieren und kurz quellen lassen.','Kichererbsen mit Joghurt, Zitronensaft, Tahin und Kreuzkümmel mischen und abschmecken.','Palatschinken im Öl 3 bis 4 Minuten pro Seite backen.','Mit Kichererbsen, Apfelspalten und Petersilie füllen.']},
+{id:'linsentofu',n:'Belugalinsen-Salat mit knusprigem Räuchertofu',src:'Clever Essen',url:'https://cleveressen.info/linsensalat-mit-tofu/',t:30,p:2,k:545,e:41,v:'b',cat:'Salate und Bowls',take:'Laut Quelle ideal zum Vorbereiten und Mitnehmen. Gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'Ohne rohe Zwiebel. Zeit geschätzt, 10 Minuten Durchziehen kommen dazu. Die Quelle nennt 444 kcal und 35 g Eiweiß, nachgerechnet ist es mehr.',
+ ing:[[120,'g','Belugalinsen','Belugalinsen'],[300,'g','Räuchertofu','Räuchertofu'],[0.5,'','Gurke','Gurke'],[1,'','kleine Karotte','Karotten'],[2,'EL','Essig'],[1,'TL','Senf','Senf'],[1,'EL','Olivenöl'],[0,'','Basilikum, Salz, Pfeffer']],
+ st:['Linsen ohne Salz etwa 25 Minuten kochen, abgießen und etwas abkühlen lassen.','Tofu trocken tupfen, würfeln und in 1 TL Öl goldbraun braten.','Gurke und Karotte klein schneiden. Essig, Senf und restliches Öl verrühren.','Alles mischen, Tofu daraufgeben und 10 Minuten ziehen lassen.']},
+{id:'eiermuffins',n:'Eiermuffins mit Spinat und Feta',src:'RemoteCanteen',url:'https://remotecanteen.com/high-protein-meal-prep/',t:30,p:2,k:355,e:28,v:'b',cat:'Pfanne, Ofen und Eier',take:'Laut Quelle 3 Tage im Kühlschrank. Schmecken auch kalt.',
+ adj:'Mengen wie im Original. Die Quelle nennt 280 kcal, nachgerechnet sind es mehr.',
+ ing:[[6,'','Eier','Eier'],[100,'g','Tiefkühlspinat, aufgetaut und ausgedrückt','Tiefkühlspinat'],[60,'g','Feta','Feta'],[1,'','rote Paprika','Paprika'],[0,'','Salz, Pfeffer, etwas Öl für die Form']],
+ st:['Ofen auf 180 °C vorheizen, Muffinform einfetten.','Eier verquirlen, Spinat, zerbröselten Feta und klein gewürfelte Paprika unterrühren und würzen.','Auf 6 Mulden verteilen und etwa 20 Minuten backen, bis die Masse fest ist. Auskühlen lassen.'],
+ tip:'3 Muffins sind eine Portion. Mit einer Scheibe Vollkornbrot wird es ein Mittagessen.'},
+{id:'kichercurry',n:'Kichererbsen-Curry mit Räuchertofu und Reis',src:'RemoteCanteen',url:'https://remotecanteen.com/high-protein-meal-prep/',t:25,p:4,k:555,e:24,v:'b',cat:'Eintopf und Curry',take:'Laut Quelle 5 Tage im Kühlschrank und zum Einfrieren geeignet. Reis rasch kühlen und am nächsten Tag essen.',
+ adj:'200 g Räuchertofu dazu, 200 g statt 300 g Reis. Leichte Kokosmilch wie im Original. Nährwerte neu berechnet, Zeit geschätzt.',
+ ing:[[2,'Dosen','Kichererbsen','Kichererbsen'],[200,'g','Räuchertofu','Räuchertofu'],[200,'g','Reis','Reis'],[400,'ml','Kokosmilch, leicht','Kokosmilch'],[400,'g','passierte Paradeiser','Passierte Paradeiser'],[1,'','Zwiebel','Zwiebel'],[2,'','Knoblauchzehen','Knoblauch'],[1,'EL','Öl'],[2,'TL','Curry'],[1,'TL','Kurkuma','Kurkuma'],[0,'','Salz, Pfeffer']],
+ st:['Reis aufsetzen. Zwiebel und Knoblauch im Öl andünsten.','Gewürfelten Tofu, Kichererbsen und Gewürze zugeben und kurz anrösten.','Kokosmilch und Paradeiser zugießen, 15 Minuten köcheln und abschmecken.']},
+{id:'tofubrok',n:'Tofu-Brokkoli-Pfanne mit Sesam',src:'RemoteCanteen',url:'https://remotecanteen.com/high-protein-meal-prep/',t:25,p:4,k:575,e:32,v:'b',cat:'Pfanne, Ofen und Eier',take:'Rasch abkühlen, kalt stellen und am nächsten Tag essen, gut durcherhitzt.',
+ adj:'Weißer Reis statt Vollkornreis, damit es schnell geht. Die Quelle nennt 420 kcal, nachgerechnet ist es mehr. Zeit geschätzt.',
+ ing:[[600,'g','fester Tofu oder Räuchertofu','Räuchertofu'],[500,'g','Brokkoli','Brokkoli'],[300,'g','Reis','Reis'],[3,'EL','Sojasauce','Sojasauce'],[2,'EL','Sesamöl'],[1,'EL','Sesam','Sesam'],[2,'','Knoblauchzehen','Knoblauch'],[1,'TL','Ingwer, gerieben','Ingwer']],
+ st:['Reis kochen.','Tofu würfeln und im Öl rundum knusprig braten.','Brokkoliröschen zugeben und kurz mitbraten.','Sojasauce, Knoblauch und Ingwer unterrühren und 5 Minuten garen. Mit Sesam bestreuen.']},
+{id:'topfenomelett',n:'Topfen-Omelett mit Kräutern',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/quark-omelett',t:30,p:4,k:397,e:32,v:'q',cat:'Pfanne, Ofen und Eier',
+ adj:'Alle Frühlingszwiebeln werden mitgebraten, im Topfen bleibt nichts roh.',
+ ing:[[8,'','Eier','Eier'],[500,'g','Magertopfen','Topfen'],[125,'ml','Milch','Milch'],[1,'Bund','Frühlingszwiebel','Frühlingszwiebel'],[1,'Bund','Petersilie','Petersilie'],[4,'EL','Butter','Butter'],[1,'TL','Zitronensaft','Zitrone'],[0,'','Salz, Pfeffer']],
+ st:['Frühlingszwiebel in feine Ringe schneiden, Petersilie hacken.','Eier mit Milch verquirlen, würzen und die halbe Petersilie unterrühren.','Frühlingszwiebel in Butter andünsten und nacheinander 4 Omeletts backen.','Topfen mit Zitronensaft und restlicher Petersilie verrühren, würzen, auf die Omeletts geben und zusammenklappen.']},
+{id:'zuccomelett',n:'Zucchini-Omelett mit Ziegenkäse',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/zucchini-omelette-mit-ziegenkaese-und-rucola-0',t:15,p:2,k:581,e:38,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[6,'','Eier','Eier'],[130,'g','Ziegenweichkäse','Ziegenkäse'],[1,'','große Zucchini','Zucchini'],[1,'','rote Paprika','Paprika'],[2,'','rote Zwiebeln','Zwiebel'],[200,'ml','Milch','Milch'],[125,'g','Rucola oder Vogerlsalat','Vogerlsalat'],[2,'EL','Olivenöl'],[0,'','Paprikapulver, Salz, Pfeffer']],
+ st:['Zucchini in Scheiben, Zwiebeln und Paprika in Streifen schneiden.','Eier mit Milch und Gewürzen verquirlen.','Je Omelett die Hälfte des Gemüses in 1 EL Öl 5 Minuten braten, die halbe Eimasse zugießen und stocken lassen.','Mit Ziegenkäse und Salat belegen.']},
+{id:'tommozz',n:'Paradeiser-Mozzarella-Omelett aus dem Ofen',src:'REWE',url:'https://www.rewe.de/rezepte/tomaten-mozzarella-omelett/',t:25,p:4,k:452,e:27,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[8,'','Eier','Eier'],[250,'g','Mozzarella','Mozzarella'],[4,'','Paradeiser','Paradeiser'],[1,'','rote Zwiebel','Zwiebel'],[100,'ml','Milch','Milch'],[15,'g','Basilikum','Basilikum'],[4,'EL','Rapsöl'],[1.5,'TL','Paprikapulver'],[0,'','Salz, Pfeffer']],
+ st:['Ofen auf 200 °C vorheizen. Paradeiser würfeln, Zwiebel hacken, Mozzarella zupfen.','Eier mit Milch, Gewürzen und gehacktem Basilikum verquirlen.','In einer ofenfesten Pfanne die halbe Zwiebel in 2 EL Öl anschwitzen. Je die Hälfte der Paradeiser, des Mozzarellas und der Eimasse zugeben.','Etwa 10 Minuten im Ofen backen, warm halten und das zweite Omelett genauso machen.']},
+{id:'ratatouille',n:'Ratatouille mit pochiertem Ei',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/ratatouille-mit-ei-0',t:30,p:2,k:379,e:24,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[4,'','Eier','Eier'],[1,'','Melanzani','Melanzani'],[1,'','Zucchini','Zucchini'],[2,'','Paprika','Paprika'],[100,'g','Paradeiser','Paradeiser'],[100,'ml','passierte Paradeiser','Passierte Paradeiser'],[1,'','Zwiebel','Zwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[1,'EL','Olivenöl'],[1,'Handvoll','Basilikum','Basilikum'],[1,'Schuss','Essig'],[0,'','Thymian, Salz, Pfeffer']],
+ st:['Zwiebel und Knoblauch hacken, Gemüse klein würfeln.','Zwiebel und Knoblauch in 1 TL Öl 2 bis 3 Minuten dünsten. Restliches Öl und Gemüse zugeben und 3 bis 4 Minuten braten.','Passierte Paradeiser zugeben und zugedeckt 15 Minuten schmoren. Würzen, Kräuter unterheben.','Wasser mit Essig aufkochen, Hitze reduzieren und die Eier 5 Minuten pochieren. Auf dem Gemüse anrichten.'],
+ tip:'Spiegeleier gehen genauso.'},
+{id:'artischocke',n:'Linsennudeln mit Mozzarella, Artischocken und Oliven',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/linsennudeln-mit-artischocken-und-oliven',t:30,p:4,k:573,e:26,v:'q',cat:'Nudeln',take:'Schmeckt auch kalt. Hält gekühlt etwa 2 Tage (Einschätzung).',
+ ing:[[250,'g','Linsennudeln','Linsennudeln'],[250,'g','Mini-Mozzarella','Mozzarella'],[200,'g','Artischockenherzen','Artischocken'],[1,'','Paprika','Paprika'],[1,'','Zucchini','Zucchini'],[100,'g','Oliven','Oliven'],[50,'g','Mandeln','Mandeln'],[1,'Bund','Basilikum','Basilikum'],[2,'EL','Olivenöl'],[1,'EL','heller Balsamico','Balsamico'],[0,'','Salz, Pfeffer']],
+ st:['Nudeln nach Packung kochen. Paprika würfeln, Zucchini in Scheiben schneiden, Artischocken halbieren.','Zucchini, Paprika und Mandeln im Öl 5 Minuten andünsten.','Nudeln und Artischocken zugeben und 2 Minuten mitdünsten. Mit Balsamico, Salz und Pfeffer abschmecken.','Mozzarella, Oliven und Basilikum darübergeben.']},
+{id:'heidelbeer',n:'Linsennudel-Salat mit Mozzarella und Heidelbeeren',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/linsennudel-salat-mit-mozzarella-und-heidelbeeren',t:20,p:3,k:539,e:28,v:'q',cat:'Salate und Bowls',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'Original für 2 Portionen mit je 809 kcal, hier auf 3 Portionen aufgeteilt.',
+ ing:[[200,'g','Linsennudeln','Linsennudeln'],[125,'g','Mozzarella','Mozzarella'],[250,'g','Kirschparadeiser','Paradeiser'],[100,'g','Heidelbeeren','Heidelbeeren'],[2,'EL','Pinienkerne','Pinienkerne'],[1,'Bund','Basilikum','Basilikum'],[3,'EL','Olivenöl'],[2,'EL','Zitronensaft','Zitrone'],[1,'EL','Mandelmus oder Erdnussmus','Erdnussmus'],[1,'TL','Senf','Senf'],[1,'TL','Honig'],[0,'','Salz, Pfeffer']],
+ st:['Nudeln nach Packung kochen. Pinienkerne ohne Fett 3 Minuten rösten.','Öl, Zitronensaft, Senf, Honig und Nussmus verrühren und würzen.','Nudeln, halbierte Paradeiser und das halbe Basilikum mit dem Dressing mischen.','Heidelbeeren, Mozzarella, restliches Basilikum und Pinienkerne darübergeben.']},
+{id:'pastatofu',n:'Pasta mit Brokkoli, Räuchertofu und Feta',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/pasta-mit-brokkoli-champignons-und-feta',t:30,p:2,k:605,e:33,v:'b',cat:'Nudeln',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'150 g Räuchertofu statt 350 g Champignons, 160 g statt 200 g Nudeln, 1 statt 2 EL Öl. Nährwerte neu berechnet.',
+ ing:[[160,'g','Vollkornnudeln','Nudeln'],[400,'g','Brokkoli','Brokkoli'],[150,'g','Räuchertofu','Räuchertofu'],[40,'g','Feta','Feta'],[1,'','Zwiebel','Zwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[1,'EL','Olivenöl'],[2,'EL','Zitronensaft','Zitrone'],[2,'TL','Sesam','Sesam'],[1,'TL','Schwarzkümmel'],[0,'','Salz, Pfeffer']],
+ st:['Nudeln kochen. Brokkoli in Röschen teilen, den Strunk schälen und würfeln.','Zwiebel und Knoblauch im Öl 2 Minuten dünsten.','Brokkoli und Tofuwürfel zugeben und 8 bis 10 Minuten braten. Mit Zitronensaft, Salz und Pfeffer würzen.','Auf den Nudeln anrichten, Feta, Sesam und Schwarzkümmel darüberstreuen.']},
+{id:'karottennudeln',n:'Karottennudeln mit Räuchertofu-Rahmsoße',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/gemuesenudeln-mit-pilzen-und-tofu-0',t:30,p:2,k:620,e:37,v:'b',cat:'Pfanne, Ofen und Eier',
+ adj:'Räuchertofu statt Pilze, Mengen als Hauptspeise für 2 statt 4, weniger Öl pro Topf. Nährwerte neu berechnet.',
+ ing:[[600,'g','Karotten','Karotten'],[300,'g','Räuchertofu','Räuchertofu'],[50,'g','Parmesan','Parmesan'],[100,'ml','Sojacreme','Sojacreme'],[50,'ml','Gemüsebrühe','Gemüsebrühe'],[1,'','Schalotte oder kleine Zwiebel','Zwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[2,'EL','Olivenöl'],[5,'g','Petersilie','Petersilie'],[0,'','Cayennepfeffer, Salz, Pfeffer']],
+ st:['Schalotte, Knoblauch und Tofu würfeln und in der Hälfte des Öls 5 Minuten braten.','Karotten mit Spiralschneider oder Sparschäler in Streifen schneiden, Käse reiben.','Brühe und Sojacreme zum Tofu geben, 5 Minuten einkochen und abschmecken.','Karottennudeln im restlichen Öl 4 Minuten braten, mit Soße, Käse und Petersilie anrichten.']},
+{id:'belugatofu',n:'Belugalinsen-Salat mit Birne und Räuchertofu',src:'REWE',url:'https://www.rewe.de/rezepte/belugalinsen-salat-sellerie-raeuchertofu/',t:30,p:2,k:635,e:39,v:'q',cat:'Salate und Bowls',take:'Birne erst am Morgen zugeben. Hält gekühlt etwa 2 Tage (Einschätzung).',
+ ing:[[150,'g','Belugalinsen','Belugalinsen'],[150,'g','Räuchertofu','Räuchertofu'],[3,'Stangen','Stangensellerie','Stangensellerie'],[1,'','Birne','Birne'],[2,'EL','Rotweinessig'],[1,'TL','körniger Senf','Senf'],[1,'TL','süßer Senf','Senf'],[2,'EL','Olivenöl'],[4,'Stiele','Kerbel oder Petersilie','Petersilie'],[0,'','Salz, Pfeffer']],
+ st:['Linsen zugedeckt 25 Minuten bei mittlerer Hitze kochen und abgießen.','Sellerie und Tofu würfeln, Birne in Spalten schneiden.','Essig mit Senf verrühren, Öl unterschlagen und würzen.','Alles mischen, Tofu und Kräuter darüberstreuen.']},
+{id:'bulgurpfanne',n:'Mediterrane Bulgur-Feta-Pfanne mit Kichererbsen',src:'REWE',url:'https://www.rewe.de/rezepte/mediterrane-bulgur-feta-pfanne/',t:15,p:4,k:640,e:29,v:'b',cat:'Pfanne, Ofen und Eier',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'250 g statt 300 g Bulgur. Original: 712 kcal, 29 g Eiweiß.',
+ ing:[[250,'g','Bulgur','Bulgur'],[500,'ml','Gemüsebrühe','Gemüsebrühe'],[2,'Dosen','Kichererbsen','Kichererbsen'],[250,'g','Feta','Feta'],[2,'','Zucchini','Zucchini'],[400,'g','Kirschparadeiser','Paradeiser'],[2,'','Knoblauchzehen','Knoblauch'],[3,'EL','Olivenöl'],[2,'TL','Oregano'],[0,'','Salz, Pfeffer']],
+ st:['Bulgur in der Brühe 10 bis 12 Minuten garen.','Zucchini in halbe Scheiben schneiden und im Öl kräftig anbraten, Knoblauch kurz mitbraten.','Kichererbsen, halbierte Paradeiser und Oregano zugeben, 2 bis 3 Minuten garen und würzen.','Bulgur unterheben, Feta darüberbröseln und 1 bis 2 Minuten ziehen lassen.']},
+{id:'bulgursalat',n:'Grüner Bulgursalat mit Erbsen, Spinat und Feta',src:'REWE',url:'https://www.rewe.de/rezepte/gruener-bulgursalat-erbsen-spinat-feta/',t:20,p:4,k:533,e:20.5,v:'q',cat:'Salate und Bowls',take:'Hält gekühlt etwa 2 Tage (Einschätzung).',
+ adj:'Ohne rohe Frühlingszwiebeln.',
+ ing:[[250,'g','Bulgur','Bulgur'],[500,'ml','Gemüsebrühe','Gemüsebrühe'],[300,'g','Tiefkühlerbsen','Tiefkühlerbsen'],[125,'g','Babyspinat oder Vogerlsalat','Vogerlsalat'],[200,'g','Feta','Feta'],[20,'g','Petersilie','Petersilie'],[4,'EL','Olivenöl'],[4,'EL','Zitronensaft','Zitrone'],[0,'','Salz, Pfeffer']],
+ st:['Bulgur in der Brühe etwa 10 Minuten garen.','Erbsen 2 bis 3 Minuten kochen und kalt abschrecken.','Öl, Zitronensaft, Salz und Pfeffer verrühren, unter den heißen Bulgur mischen und 5 Minuten ziehen lassen.','Erbsen, Spinat und Petersilie unterheben, Feta darüberbröseln.']},
+{id:'chili7',n:'Schnelles Chili sin Carne',src:'REWE',url:'https://www.rewe.de/rezepte/chili-sin-carne/',t:20,p:2,k:409,e:22,v:'q',cat:'Eintopf und Curry',take:'Hält gekühlt etwa 3 Tage (Einschätzung).',
+ adj:'Frühlingszwiebel komplett mitgegart, nicht roh als Garnitur.',
+ ing:[[420,'g','Chili-Bohnen oder Kidneybohnen (Dose)','Kidneybohnen'],[285,'g','Mais (Dose)','Mais'],[500,'g','passierte Paradeiser','Passierte Paradeiser'],[3,'','Frühlingszwiebeln oder 1 Zwiebel','Zwiebel'],[1,'EL','Öl'],[2,'TL','Chiligewürz'],[0,'','Salz']],
+ st:['Frühlingszwiebeln in Ringe schneiden und im Öl anschwitzen.','Bohnen und Mais abtropfen lassen und mit Paradeisern und Gewürzen zugeben.','10 Minuten köcheln lassen und abschmecken.'],
+ tip:'Mit 150 g Magertopfen als Klecks kommst du auf rund 40 g Eiweiß.'},
+{id:'dinkelpk',n:'Dinkelpalatschinken mit Ziegenkäse und Salat',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/gefuellte-dinkelpfannkuchen-mit-salat-und-ziegenkaese-1',t:25,p:2,k:515,e:22,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[100,'g','Dinkel-Vollkornmehl','Mehl'],[200,'ml','Milch','Milch'],[2,'','Eier','Eier'],[80,'g','Ziegenweichkäse','Ziegenkäse'],[100,'g','Vogerlsalat','Vogerlsalat'],[1,'','Karotte','Karotten'],[1,'EL','Pinien- oder Sonnenblumenkerne','Pinienkerne'],[2,'EL','Olivenöl'],[1,'EL','Balsamico','Balsamico'],[0,'','Salz, Pfeffer']],
+ st:['Mehl, Milch, Eier, 2 bis 4 EL Wasser und Salz verrühren und 10 Minuten quellen lassen.','Karotte in Streifen schneiden. 1 EL Öl mit Balsamico, Salz und Pfeffer verrühren.','Im restlichen Öl 4 Palatschinken goldgelb backen.','Mit Salat, Karotte und Ziegenkäse füllen, Dressing und Kerne darübergeben und einklappen.']},
+{id:'fetapanade',n:'Sesam-Feta mit Rotkraut-Apfel-Salat',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/panierter-feta-mit-rotkohl-und-salsa-verde',t:30,p:4,k:599,e:25,v:'q',cat:'Pfanne, Ofen und Eier',
+ ing:[[400,'g','Feta','Feta'],[400,'g','Rotkraut','Rotkraut'],[1,'','Apfel','Apfel'],[1,'','Ei','Eier'],[6,'EL','Sesam','Sesam'],[1,'EL','Dinkel-Vollkornmehl','Mehl'],[0.5,'Bund','Petersilie','Petersilie'],[0.5,'Bund','Basilikum','Basilikum'],[1,'Handvoll','Dille'],[1,'EL','Kapern','Kapern'],[1,'','Knoblauchzehe','Knoblauch'],[3,'EL','Olivenöl'],[1,'EL','Sesamöl'],[1,'EL','Orangensaft'],[1,'TL','Honig'],[0,'','Kümmel, Zimt, Salz, Pfeffer']],
+ st:['Kapern, Knoblauch und Kräuter hacken, mit Orangensaft und 2 EL Olivenöl verrühren.','Rotkraut fein schneiden und salzen. Geröstete Kümmelkörner, Honig, Zimt und restliches Olivenöl zugeben und weich kneten.','Feta in Stücke schneiden, in Mehl, verquirltem Ei und Sesam wenden und im Sesamöl rundum etwa 5 Minuten braten.','Rotkraut mit Apfelspalten und Feta anrichten, Kräutersoße darüber.']},
+{id:'banhmi',n:'Banh Mi mit Räuchertofu',src:'EAT SMARTER',url:'https://eatsmarter.de/rezepte/banh-mi-0',t:30,p:3,k:400,e:19,v:'b',cat:'Wraps und Brote',take:'Am Morgen füllen, Aufstrich sparsam verwenden, damit das Brot knusprig bleibt.',
+ adj:'Ohne rohe Frühlingszwiebel. Die Quelle nennt 494 kcal und 24 g Eiweiß, nachgerechnet ist es weniger.',
+ ing:[[200,'g','Räuchertofu','Räuchertofu'],[1,'','Sauerteig-Baguette (200 g)','Baguette'],[1,'','Karotte','Karotten'],[100,'g','Rettich','Rettich'],[0.5,'','Gurke','Gurke'],[0.5,'','rote Paprika','Paprika'],[100,'g','Joghurt','Joghurt'],[1,'Bund','Koriander','Koriander'],[1,'EL','Sojasauce','Sojasauce'],[1,'EL','Sesamöl'],[1,'EL','Rapsöl'],[1,'EL','Reisessig oder heller Essig'],[2,'TL','Limetten- oder Zitronensaft','Zitrone'],[1,'TL','Honig oder Sirup'],[0.5,'TL','Senf','Senf'],[0,'','Salz, Pfeffer']],
+ st:['Tofu in dünne Scheiben schneiden und mit Sesamöl, Sojasauce, 1 TL Zitronensaft und Pfeffer 15 Minuten marinieren.','Gleichzeitig Karotte und Rettich in Streifen mit Essig, Honig und Salz marinieren.','Joghurt mit restlichem Zitronensaft und Senf verrühren. Gurke und Paprika in Streifen schneiden.','Tofu im Rapsöl 2 Minuten pro Seite braten.','Baguette bestreichen und mit Tofu, Gemüse und Koriander füllen.']},
+{id:'pdfkaspress',n:'Tofu-Topfen-Kaspressknödel',src:'Deine Rezeptsammlung (PDF)',t:50,p:4,k:645,e:37,v:'b',cat:'Pfanne, Ofen und Eier',take:'Gut als Reste am nächsten Tag, auch kalt.',
+ adj:'Petersilie statt Schnittlauch. Dein PDF nennt rund 30 g Eiweiß, nachgerechnet ist es etwas mehr. Dauer geschätzt, 25 Minuten davon sind Ruhezeit.',
+ ing:[[250,'g','Knödelbrot','Knödelbrot'],[200,'g','Magertopfen','Topfen'],[200,'g','Naturtofu, gut abgetropft (oder Räuchertofu)','Räuchertofu'],[150,'g','Bergkäse, gerieben','Bergkäse'],[2,'','Eier','Eier'],[150,'ml','heiße Milch','Milch'],[1,'','Zwiebel','Zwiebel'],[1,'Handvoll','Petersilie','Petersilie'],[0,'','Mehl nach Bedarf','Mehl'],[0,'','Öl oder Butter zum Braten, Salz, Pfeffer, Muskat']],
+ st:['Knödelbrot mit der heißen Milch übergießen und 10 Minuten ziehen lassen.','Zwiebel fein würfeln und glasig anbraten.','Tofu fein zerbröseln und mit Topfen, Käse, Eiern, Zwiebel und Petersilie zum Brot geben. Kräftig würzen und durchkneten. Bindet die Masse nicht, löffelweise Mehl zugeben.','15 Minuten ruhen lassen, dann flache Laibchen formen (12 Stück bei 4 Portionen).','In der Pfanne bei mittlerer Hitze 4 bis 5 Minuten pro Seite goldbraun braten. Oder mit Öl bestreichen und bei 200 °C 20 bis 25 Minuten backen, nach der Hälfte wenden.'],
+ tip:'Zuerst einen Probeknödel braten. Zu weich? Mehr Mehl oder Semmelbrösel. Dazu passt grüner Salat.'},
+{id:'pdfquinoa',n:'Quinoa-Bowl mit Räuchertofu',src:'Deine Rezeptsammlung (PDF)',t:30,p:4,k:655,e:34,v:'b',cat:'Salate und Bowls',take:'Laut Rezept 3 Tage im Kühlschrank.',
+ adj:'Mengen wie im PDF. Es nennt rund 30 g Eiweiß, nachgerechnet ist es etwas mehr. Dauer geschätzt.',
+ ing:[[250,'g','Quinoa','Quinoa'],[400,'g','Räuchertofu','Räuchertofu'],[1,'Dose','Kichererbsen (400 g)','Kichererbsen'],[1,'','Salatgurke','Gurke'],[100,'g','getrocknete Paradeiser in Öl','Getrocknete Paradeiser'],[4,'EL','Olivenöl'],[3,'EL','Balsamico','Balsamico'],[1,'EL','Senf','Senf'],[0,'','Salz, Pfeffer']],
+ st:['Quinoa etwa 15 Minuten nach Packung kochen und auskühlen lassen.','Tofu würfeln, in etwas Öl knusprig braten und salzen.','Gurke und Paradeiser klein schneiden.','Öl, Balsamico, Senf, Salz und Pfeffer verrühren und alles samt Kichererbsen vermengen.'],
+ tip:'Schmeckt kalt und lauwarm.'},
+{id:'pdfmuffins',n:'Herzhafte Protein-Muffins mit Räuchertofu',src:'Deine Rezeptsammlung (PDF)',t:50,p:4.5,fix:'für 9 Muffins',k:510,e:29,v:'b',cat:'Pfanne, Ofen und Eier',take:'Laut Rezept 3 bis 4 Tage im Kühlschrank, auch zum Einfrieren. Ungekühlt nur ein paar Stunden.',
+ adj:'Petersilie statt Schnittlauch. 1 Portion sind 2 Muffins. Kalorien berechnet, Dauer geschätzt.',
+ ing:[[200,'g','Räuchertofu','Räuchertofu'],[200,'g','Dinkel- oder Vollkornmehl','Mehl'],[2,'','Eier','Eier'],[150,'g','Magertopfen','Topfen'],[100,'g','Bergkäse oder Gouda, gerieben','Bergkäse'],[100,'ml','Milch','Milch'],[1,'','rote Zwiebel','Zwiebel'],[4,'','Frühlingszwiebeln','Frühlingszwiebel'],[1,'','Knoblauchzehe','Knoblauch'],[1,'','Karotte, geraspelt','Karotten'],[40,'g','getrocknete Paradeiser in Öl, abgetropft','Getrocknete Paradeiser'],[1,'Handvoll','Petersilie','Petersilie'],[4,'EL','Olivenöl (1 zum Braten, 3 für den Teig)'],[2,'TL','Backpulver','Backpulver'],[0.75,'TL','Salz'],[0,'','Pfeffer, ¼ Chilischote nach Wunsch']],
+ st:['Ofen auf 180 °C vorheizen (Umluft 160 °C), 9 Muffinförmchen bereitstellen.','Tofu klein würfeln und in 1 EL Öl 2 Minuten scharf anbraten, Zwiebel 3 Minuten mitbraten. Frühlingszwiebeln, Knoblauch, Karotte, Paradeiser und Chili 2 Minuten mitbraten. Würzen, Petersilie unterheben und abkühlen lassen.','Mehl, Backpulver und Salz mischen, mit Eiern, Topfen, Milch und 3 EL Öl glatt rühren.','Käse und Tofu-Gemüse unterheben, in die Förmchen füllen und etwa 30 Minuten goldbraun backen. Auskühlen lassen.'],
+ tip:'Ideal als Wanderjause, es kann nichts auslaufen.'}
+];
+const PANTRY={
+ 'Milchprodukte und Eier':['Eier','Topfen','Feta','Mozzarella','Parmesan','Bergkäse','Gouda','Frischkäse','Ziegenkäse','Joghurt','Milch','Sauerrahm','Schlagobers','Butter'],
+ 'Pflanzliches Eiweiß':['Räuchertofu','Rote Linsen','Berglinsen','Belugalinsen','Kichererbsen','Kidneybohnen','Eiweißpulver'],
+ 'Gemüse und Obst':['Paradeiser','Paprika','Gurke','Brokkoli','Karotten','Zucchini','Kürbis','Tiefkühlspinat','Tiefkühlerbsen','Mais','Zwiebel','Frühlingszwiebel','Knoblauch','Ingwer','Vogerlsalat','Avocado','Oliven','Getrocknete Paradeiser','Zitrone','Apfel','Birne','Granatapfel','Heidelbeeren','Melanzani','Artischocken','Rotkraut','Stangensellerie','Rettich'],
+ 'Beilagen und Getreide':['Kartoffeln','Reis','Nudeln','Linsennudeln','Reisnudeln','Bulgur','Quinoa','Hirse','Polenta','Dinkel','Wraps','Vollkornbrot','Toast','Knödelbrot','Haferflocken','Mehl','Backpulver','Semmelbrösel','Baguette','Speisestärke'],
+ 'Vorrat und Kräuter':['Dosenparadeiser','Passierte Paradeiser','Paradeisermark','Kokosmilch','Sojacreme','Gemüsebrühe','Sojasauce','Kapern','Currypaste','Ajvar','Pesto','Senf','Erdnussmus','Tahin','Balsamico','Walnüsse','Mandeln','Cashews','Erdnüsse','Pinienkerne','Kürbiskerne','Sesam','Leinsamen','Kokoschips','Kakao','Kürbisgewürz','Kurkuma','Basilikum','Petersilie','Koriander']
+};
+const EXTRAS=[['Magertopfen, 150 g',100,18],['Räuchertofu, 100 g',170,17],['1 Ei',80,7]];
+const FOOD_FILTERS=[['all','Alle'],['fit','Passt zum Ziel'],['take','Zum Mitnehmen'],['fast','Bis 20 Min.'],['fav','Favoriten']];
+let F={q:'',filter:'all',open:null,extra:[]};
+function allRecipes(){return S.food.own.concat(RECIPES);}
+function rMissing(r){return [...new Set((r.ing||[]).map(function(i){return i[3];}).filter(function(k){return k&&!hasIt(k);}))];}
+function hasIt(k){return S.food.have.includes(k)||(k==='Dosenparadeiser'&&S.food.have.includes('Passierte Paradeiser'));}
+function rRate(r){
+  if(!r.k||!r.e)return ['','Nährwerte fehlen'];
+  if(r.k>700)return ['no','Viele Kalorien'];
+  return r.e>=24?['ok','Passt zum Ziel']:r.e>=18?['mid','Mit Eiweiß-Extra']:['no','Wenig Eiweiß'];
+}
+function de(x){return String(x).replace('.',',');}
+function qty(q,f){
+  if(!q)return '';
+  const x=q*f;
+  if(x>=20)return de(Math.round(x/5)*5);
+  const r=Math.round(x*4)/4,w=Math.floor(r),t={0.25:'¼',0.5:'½',0.75:'¾'}[r-w]||'';
+  return (w||!t?(w||'¼'):'')+(w&&t?' ':'')+t;
+}
+// Tagesrahmen: Katch-McArdle × 1,5 (Büro plus 4 Trainings), angepasst ans Ziel
+function dayFrame(){
+  const m=[...S.metrics].sort(function(a,b){return b.d-a.d;}),w=(m.find(function(x){return x.w;})||{}).w,k=(m.find(function(x){return x.k;})||{}).k;
+  if(!w)return null;
+  const o={e:Math.round(w*1.8/5)*5};
+  if(k){
+    const g=S.weightGoal,d=k<12?0:g==='recomp'?-300:g==='lose'?-400:g==='gain'?200:0;
+    o.k=Math.round(((370+21.6*w*(1-k/100))*1.5+d)/50)*50;o.d=d;
+  }
+  return o;
+}
+function renderFood(){
+  const el=document.getElementById('fd-body'),d=dayFrame(),f=S.food;
+  let h='<div class="info"><h4>Dein Tag</h4>';
+  if(!d)h+='Trage unter Werte dein Gewicht und deinen Körperfettwert ein. Dann siehst du hier deinen Richtwert für Kalorien und Eiweiß.';
+  else{
+    h+='<div class="fd-day"><div><b>'+(d.k?d.k.toLocaleString('de-DE'):'?')+'</b>kcal</div><div><b>'+d.e+' g</b>Eiweiß</div></div>';
+    h+=d.k?'Mittag und Abend je rund '+Math.round(d.k*.3/50)*50+' kcal und '+Math.round(d.e*.3/5)*5+' g Eiweiß. Der Rest bleibt für Frühstück und Nüsse: 30 g Nüsse haben etwa 180 kcal.':'Für die Kalorien fehlt noch dein Körperfettwert unter Werte.';
+    h+='<details class="fd-det"><summary>Wie ist das gerechnet?</summary>Grundumsatz aus Gewicht und Körperfett, mal 1,5 für Büroalltag mit vier Trainings'+(d.d?', dann '+(d.d<0?'minus ':'plus ')+Math.abs(d.d)+' kcal für dein Ziel':'')+'. Eiweiß: 1,8 g pro kg. Das ist eine Schätzung. Sinkt dein Körperfett über 3 Wochen nicht, geh um 100 bis 150 kcal herunter. Bei Erkrankungen oder Medikamenten vorher ärztlich abklären.</details>';
+  }
+  h+='</div><div class="actions" style="margin:0 0 18px;"><button type="button" class="act" data-act="fd-pantry">Meine Zutaten ('+f.have.length+')</button><button type="button" class="act" data-act="fd-new">Eigenes Rezept</button></div>';
+  h+='<input type="text" id="fd-q" placeholder="Rezept oder Zutat suchen" aria-label="Rezept oder Zutat suchen" value="'+esc(F.q)+'"><div class="opt-grid" style="margin:12px 0 6px;">'+FOOD_FILTERS.map(function(x){return '<button type="button" class="opt fd-opt'+(F.filter===x[0]?' sel':'')+'" aria-pressed="'+(F.filter===x[0])+'" data-act="fd-filter" data-f="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div><div id="fd-list"></div>';
+  el.innerHTML=h;renderFoodList();
+}
+function renderFoodList(){
+  const f=S.food,q=F.q.trim().toLowerCase(),rank={ok:0,mid:1,'':2,no:3};
+  const l=allRecipes().filter(function(r){
+    if(f.hidden.includes(r.id))return false;
+    if(q&&!(r.n+' '+(r.ing||[]).map(function(i){return i[2]+' '+(i[3]||'');}).join(' ')).toLowerCase().includes(q))return false;
+    return F.filter==='all'||(F.filter==='fit'&&rRate(r)[0]==='ok')||(F.filter==='take'&&r.take)||(F.filter==='fast'&&r.t&&r.t<=20)||(F.filter==='fav'&&f.favs.includes(r.id));
+  }).map(function(r){return {r:r,m:rMissing(r),c:rRate(r)};});
+  // zuerst was zum Ziel passt, dann wenig fehlende Zutaten, dann Eiweiß pro Kalorie
+  l.sort(function(a,b){return rank[a.c[0]]-rank[b.c[0]]||a.m.length-b.m.length||(b.r.e||0)/(b.r.k||1e9)-(a.r.e||0)/(a.r.k||1e9);});
+  document.getElementById('fd-list').innerHTML=(l.length?l.map(function(x){
+    const r=x.r;
+    return '<button type="button" class="fd-card" data-act="fd-open" data-id="'+esc(r.id)+'"><b>'+(f.favs.includes(r.id)?'★ ':'')+esc(r.n)+'</b><span class="fd-meta">'+[r.t?r.t+' Min.':'',r.k?r.k+' kcal':'',r.e?de(r.e)+' g Eiweiß':''].filter(Boolean).join(' · ')+'</span><span class="fd-tags"><i class="'+x.c[0]+'">'+x.c[1]+'</i>'+(r.take?'<i>Zum Mitnehmen</i>':'')+'</span><span class="fd-miss">'+(x.m.length?'Fehlt: '+esc(x.m.join(', ')):'Alles da')+'</span></button>';
+  }).join(''):'<div class="empty">Kein Rezept gefunden.</div>')+(f.hidden.length?'<button type="button" class="mp-done-btn" data-act="fd-unhide">Ausgeblendete wieder zeigen ('+f.hidden.length+')</button>':'');
+}
+function openRecipe(){
+  const r=allRecipes().find(function(x){return x.id===F.open;});if(!r)return;
+  const f=S.food,p=f.portions,c=rRate(r),fac=r.fix?1:p/(r.p||1);
+  const xk=F.extra.reduce(function(a,i){return a+EXTRAS[i][1];},0),xe=F.extra.reduce(function(a,i){return a+EXTRAS[i][2];},0);
+  const old=document.getElementById('rcSheet'),y=old?old.scrollTop:0;
+  let h='<h2>'+esc(r.n)+'</h2><div class="fd-tags" style="margin-bottom:12px;"><i class="'+c[0]+'">'+c[1]+'</i>'+(r.t?'<i>'+r.t+' Min.</i>':'')+'</div>';
+  if(r.k||r.e)h+='<div class="fd-day"><div><b>'+(r.k?r.k+xk:'?')+'</b>kcal pro Portion</div><div><b>'+(r.e?de(Math.round((r.e+xe)*10)/10)+' g':'?')+'</b>Eiweiß</div></div><p class="desc">'+(r.own?'Eigene Angabe':r.v==='b'?'Werte berechnet, Richtwert':'Werte laut Quelle')+(xe?', mit Extra':'')+'</p>';
+  if(!r.own||r.k)h+='<div class="mini">Eiweiß-Extra pro Portion</div><div class="opt-grid" style="margin-bottom:18px;">'+EXTRAS.map(function(x,i){return '<button type="button" class="opt fd-opt'+(F.extra.includes(i)?' sel':'')+'" aria-pressed="'+F.extra.includes(i)+'" data-act="fd-extra" data-i="'+i+'">'+x[0]+'</button>';}).join('')+'</div>';
+  if(r.adj)h+='<div class="warnbox" style="margin-bottom:18px;"><b style="color:var(--peach)">Angepasst</b><br>'+esc(r.adj)+'</div>';
+  h+='<div class="fd-port"><h3>Zutaten</h3>'+(r.own?'':r.fix?'<div>'+esc(r.fix)+'</div>':'<div><button type="button" class="ex-swap" data-act="fd-port" data-d="-1" aria-label="Weniger Portionen">−</button><span aria-live="polite">'+p+(p===1?' Portion':' Portionen')+'</span><button type="button" class="ex-swap" data-act="fd-port" data-d="1" aria-label="Mehr Portionen">+</button></div>')+'</div>';
+  h+=r.ing.map(function(i){const miss=i[3]&&!hasIt(i[3]);return '<div class="fd-ing"><span>'+(r.own?'':[qty(i[0],fac),i[1]].filter(Boolean).join(' '))+'</span><span>'+esc(i[2])+(miss?' <em>fehlt</em>':'')+'</span></div>';}).join('');
+  if(r.st.length)h+='<h3 style="margin:22px 0 8px;">Zubereitung</h3><ol class="fd-st">'+r.st.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ol>';
+  if(r.take)h+='<p class="desc"><b>Zum Mitnehmen:</b> '+esc(r.take)+'</p>';
+  if(r.tip)h+='<p class="desc"><b>Tipp:</b> '+esc(r.tip)+'</p>';
+  if(r.url)h+='<p class="desc">Quelle: <a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.src)+'</a></p>';
+  else if(r.src)h+='<p class="desc">Quelle: '+esc(r.src)+'</p>';
+  h+='<div class="actions"><button type="button" class="act" data-act="fd-fav">'+(f.favs.includes(r.id)?'★ Favorit':'☆ Merken')+'</button><button type="button" class="act" data-act="'+(r.own?'fd-del':'fd-hide')+'">'+(r.own?'Löschen':'Ausblenden')+'</button><button type="button" class="act primary" data-act="fd-close">Schließen</button></div>';
+  openSheet('rcSheet',h,200).scrollTop=y;
+}
+function openPantry(){
+  openSheet('rcSheet','<h2>Meine Zutaten</h2><p class="desc">Tippe an, was du zuhause hast. Gewürze, Öl, Honig und Essig zählen nicht mit.</p>'+Object.keys(PANTRY).map(function(g){
+    return '<div class="mini" style="margin-top:16px;">'+g+'</div><div class="opt-grid">'+PANTRY[g].map(function(x){const on=S.food.have.includes(x);return '<button type="button" class="opt fd-opt'+(on?' sel':'')+'" aria-pressed="'+on+'" data-act="fd-have" data-x="'+x+'">'+x+'</button>';}).join('')+'</div>';
+  }).join('')+'<div class="actions" style="margin-top:22px;"><button type="button" class="act primary" data-act="fd-close">Fertig</button></div>',200);
+}
+function openNewRecipe(){
+  const fld=function(id,l,x){return '<div class="fld-row"><label class="fld" for="'+id+'">'+l+'</label>'+x+'</div>';};
+  openSheet('rcSheet','<h2>Eigenes Rezept</h2>'+fld('fn-n','Name','<input type="text" id="fn-n">')+fld('fn-i','Zutaten, eine pro Zeile','<textarea id="fn-i" rows="6"></textarea>')+fld('fn-s','Schritte, einer pro Zeile','<textarea id="fn-s" rows="5"></textarea>')+fld('fn-t','Dauer in Minuten','<input type="number" id="fn-t" inputmode="numeric">')+fld('fn-k','Kalorien pro Portion (optional)','<input type="number" id="fn-k" inputmode="numeric">')+fld('fn-e','Eiweiß in g pro Portion (optional)','<input type="number" id="fn-e" inputmode="decimal">')+'<div id="fn-err" role="alert" style="color:var(--red);"></div><div class="actions"><button type="button" class="act" data-act="fd-close">Abbrechen</button><button type="button" class="act primary" data-act="fd-save">Speichern</button></div>',200);
+}
+function foodAction(act,el){
+  const f=S.food,tog=function(a,x){const i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1);},close=function(){const s=document.getElementById('rcSheet');if(s)s.remove();};
+  if(act==='fd-filter'){F.filter=el.dataset.f;renderFood();}
+  else if(act==='fd-open'){F.open=el.dataset.id;F.extra=[];openRecipe();}
+  else if(act==='fd-extra'){tog(F.extra,+el.dataset.i);openRecipe();}
+  else if(act==='fd-port'){f.portions=Math.max(1,Math.min(6,f.portions+(+el.dataset.d)));openRecipe();}
+  else if(act==='fd-fav'){tog(f.favs,F.open);openRecipe();renderFoodList();}
+  else if(act==='fd-hide'){tog(f.hidden,F.open);close();renderFoodList();}
+  else if(act==='fd-unhide'){f.hidden=[];renderFoodList();}
+  else if(act==='fd-pantry')openPantry();
+  else if(act==='fd-have'){tog(f.have,el.dataset.x);const on=f.have.includes(el.dataset.x);el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);renderFood();}
+  else if(act==='fd-new')openNewRecipe();
+  else if(act==='fd-close')close();
+  else if(act==='fd-del'){askConfirm('Eigenes Rezept löschen?','Löschen',function(){f.own=f.own.filter(function(r){return r.id!==F.open;});autoSave();close();renderFoodList();});}
+  else if(act==='fd-save'){
+    const v=function(id){return document.getElementById(id).value.trim();},lines=function(id){return v(id).split('\n').map(function(x){return x.trim();}).filter(Boolean);};
+    if(!v('fn-n')||!lines('fn-i').length){document.getElementById('fn-err').textContent='Bitte Name und mindestens eine Zutat eintragen.';return;}
+    const names=Object.values(PANTRY).flat();
+    f.own.unshift({id:'own'+Date.now(),own:true,n:v('fn-n'),t:parseInt(v('fn-t'))||0,p:1,k:parseInt(v('fn-k'))||0,e:parseFloat(v('fn-e').replace(',','.'))||0,ing:lines('fn-i').map(function(x){return [0,'',x,names.filter(function(n){return x.toLowerCase().includes(n.toLowerCase());}).sort(function(a,b){return b.length-a.length;})[0]||null];}),st:lines('fn-s')});
+    close();renderFood();
+  }
+  autoSave();
+}
+document.addEventListener('input',function(e){if(e.target.id==='fd-q'){F.q=e.target.value;renderFoodList();}});
 
 // =============== SAVE / EXPORT ===============
 let saveWarned=false;
@@ -2995,6 +3301,10 @@ function normalizeState(data){
   ['single','program'].forEach(function(k){n[k]=Object.assign({},def[k],isObj(data[k])?data[k]:{});n[k].failure=false;});
   ['customEx','hiddenEx','favEx','metrics','plans'].forEach(function(k){if(!Array.isArray(n[k]))n[k]=[];});
   ['logs','exComments','extraWeight'].forEach(function(k){if(!isObj(n[k]))n[k]={};});
+  n.food=Object.assign({},def.food,isObj(data.food)?data.food:{});
+  ['have','favs','hidden','own'].forEach(function(k){if(!Array.isArray(n.food[k]))n.food[k]=def.food[k];});
+  n.food.own=n.food.own.filter(function(r){return isObj(r)&&r.id&&r.n&&Array.isArray(r.ing)&&Array.isArray(r.st);});
+  n.food.portions=Math.max(1,Math.min(6,parseInt(n.food.portions)||2));
   if(!isObj(n.session)||!isObj(n.session.day)||!Array.isArray(n.session.day.blocks))n.session=null;
   if(!isObj(n.program.days))n.program.days={};
   // früher war 'dur' eine Minutenangabe, jetzt die Übungszahl
@@ -3073,7 +3383,7 @@ function syncUI(){
 }
 function renderAll(){
   myPlanFilter=null;
-  syncUI();chkSound();renderMyPlan();initDayConfig();restoreGenerated();renderCustom();renderHidden();renderMetrics();renderAlle();
+  syncUI();chkSound();renderMyPlan();initDayConfig();restoreGenerated();renderCustom();renderHidden();renderMetrics();renderAlle();renderFood();
 }
 function chkSound(){document.getElementById('d-sound').checked=S.sound!==false;document.getElementById('d-loud').checked=!!S.loud;document.getElementById('d-loudrow').style.display=S.sound!==false?'':'none';}
 document.getElementById('d-loud').addEventListener('change',function(e){S.loud=e.target.checked;autoSave();resetSound();if(S.loud)testSound();else clearSoundHint();});
