@@ -44,6 +44,8 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html{background:var(--bg);}
+/* iOS 26 (WebKit 301108): installierte App bekommt auf kurzen Seiten einen zu niedrigen Bildbereich, die untere Leiste rutscht hoch */
+@media (display-mode:standalone){html{min-height:min(100lvh,calc(100% + env(safe-area-inset-top)));}}
 body{font-family:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%;color-scheme:dark;overflow-wrap:break-word;}
 button,select,input{font-family:inherit;color:inherit;}
 button,.opt,.dc-cell,.cal-day.train,.al-star,.hidden-ex-tag,.ci-del,.li-del,.al-notebtn,.mp-star{cursor:pointer;touch-action:manipulation;}
